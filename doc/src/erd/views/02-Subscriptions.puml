@@ -10,104 +10,113 @@ skinparam entity {
  BackgroundColor<<reference>> #EEF2F6
  BorderColor<<reference>> #94A3B8
 }
-title Subscriptions and Pricing
+title Subscriptions
 entity "BILLING_PLAN" as BILLING_PLAN {
-  *billingPlanId : string <<PK>>
-  *name : string
-  *enabled : boolean
+  {field} *billingPlanId : UUID <<PK>>
+  {field} *name : VARCHAR(200)
+  {field} *enabled : BOOLEAN
 }
 
 entity "PLAN_RATE" as PLAN_RATE {
-  *rateId : string <<PK>>
-  *billingPlanId : string <<FK>>
-  *version : int
-  *revenueMin : decimal(19,4)
-  revenueMax : decimal(19,4)
-  *currency : char(3)
-  *basePrice : decimal(19,4)
-  *minPrice : decimal(19,4)
-  *maxPrice : decimal(19,4)
-  *validFrom : date
-  validUntil : date
+  {field} *rateId : UUID <<PK>>
+  {field} *billingPlanId : UUID <<FK>>
+  {field} *version : INTEGER
+  {field} *revenueMin : NUMERIC(19,4)
+  {field} revenueMax : NUMERIC(19,4)
+  {field} *currency : CHAR(3)
+  {field} *basePrice : NUMERIC(19,4)
+  {field} *minPrice : NUMERIC(19,4)
+  {field} *maxPrice : NUMERIC(19,4)
+  {field} *validFrom : DATE
+  {field} validUntil : DATE
 }
 
 entity "SUBSCRIPTION" as SUBSCRIPTION {
-  *subscriptionId : string <<PK>>
-  *customerId : string <<FK>>
-  *billingPlanId : string <<FK>>
-  *startDate : date
-  endDate : date
-  *billingAnchorDay : int
-  *paymentTermsDays : int
-  *status : SubscriptionStatus
-  *version : int
+  {field} *subscriptionId : UUID <<PK>>
+  {field} *customerId : UUID <<FK>>
+  {field} *billingPlanId : UUID <<FK>>
+  {field} *startDate : DATE
+  {field} endDate : DATE
+  {field} *billingAnchorDay : INTEGER
+  {field} *paymentTermsDays : INTEGER
+  {field} *status : VARCHAR(32)
+  {field} *version : INTEGER
 }
 
 entity "SUBSCRIPTION_PRICE" as SUBSCRIPTION_PRICE {
-  *priceId : string <<PK>>
-  *subscriptionId : string <<FK>>
-  *rateId : string <<FK>>
-  *price : decimal(19,4)
-  *currency : char(3)
-  *validFrom : date
-  validUntil : date
-  *changedByUserId : string <<FK>>
-  *changedAt : datetime
-  *reason : string
+  {field} *priceId : UUID <<PK>>
+  {field} *subscriptionId : UUID <<FK>>
+  {field} *rateId : UUID <<FK>>
+  {field} *price : NUMERIC(19,4)
+  {field} *currency : CHAR(3)
+  {field} *validFrom : DATE
+  {field} validUntil : DATE
+  {field} *changedByUserId : UUID <<FK>>
+  {field} *changedAt : TIMESTAMP WITH TIME ZONE
+  {field} *reason : TEXT
 }
 
 entity "COMMERCIAL_EXCEPTION" as COMMERCIAL_EXCEPTION {
-  *exceptionId : string <<PK>>
-  *subscriptionId : string <<FK>>
-  *proposedByUserId : string <<FK>>
-  reviewedByUserId : string <<FK>>
-  *type : ExceptionType
-  *value : decimal(19,4)
-  *valueUnit : string
-  *reason : string
-  *startDate : date
-  *endDate : date
-  *status : ApprovalStatus
-  *proposedAt : datetime
-  reviewedAt : datetime
-  decisionReason : string
+  {field} *exceptionId : UUID <<PK>>
+  {field} *subscriptionId : UUID <<FK>>
+  {field} *proposedByUserId : UUID <<FK>>
+  {field} reviewedByUserId : UUID <<FK>>
+  {field} *type : VARCHAR(32)
+  {field} *value : NUMERIC(19,4)
+  {field} *valueUnit : VARCHAR(16)
+  {field} *reason : TEXT
+  {field} *startDate : DATE
+  {field} *endDate : DATE
+  {field} *status : VARCHAR(32)
+  {field} *proposedAt : TIMESTAMP WITH TIME ZONE
+  {field} reviewedAt : TIMESTAMP WITH TIME ZONE
+  {field} decisionReason : TEXT
 }
 
 entity "PRICE_REVIEW" as PRICE_REVIEW {
-  *reviewId : string <<PK>>
-  *subscriptionId : string <<FK>>
-  *rateId : string <<FK>>
-  exceptionId : string <<FK>>
-  *reviewYear : int
-  *dataSource : string
-  *previousPrice : decimal(19,4)
-  proposedPrice : decimal(19,4)
-  *reason : string
-  *status : ApprovalStatus
-  reviewedByUserId : string <<FK>>
-  reviewedAt : datetime
-  effectiveFrom : date
+  {field} *reviewId : UUID <<PK>>
+  {field} *subscriptionId : UUID <<FK>>
+  {field} *rateId : UUID <<FK>>
+  {field} exceptionId : UUID <<FK>>
+  {field} *reviewYear : INTEGER
+  {field} *dataSource : TEXT
+  {field} *previousPrice : NUMERIC(19,4)
+  {field} proposedPrice : NUMERIC(19,4)
+  {field} *reason : TEXT
+  {field} *status : VARCHAR(32)
+  {field} reviewedByUserId : UUID <<FK>>
+  {field} reviewedAt : TIMESTAMP WITH TIME ZONE
+  {field} effectiveFrom : DATE
 }
 
 entity "MONTHLY_TARGET" as MONTHLY_TARGET {
-  *targetId : string <<PK>>
-  *month : date
-  *currency : char(3)
-  *billingTarget : decimal(19,4)
-  *collectionTarget : decimal(19,4)
-  *updatedByUserId : string <<FK>>
-  *updatedAt : datetime
+  {field} *targetId : UUID <<PK>>
+  {field} *month : DATE
+  {field} *currency : CHAR(3)
+  {field} *billingTarget : NUMERIC(19,4)
+  {field} *collectionTarget : NUMERIC(19,4)
+  {field} *updatedByUserId : UUID <<FK>>
+  {field} *updatedAt : TIMESTAMP WITH TIME ZONE
 }
-entity "CUSTOMER" as CUSTOMER <<reference>> {
-  *customerId : string <<PK>>
+entity "CUSTOMER\n[01-Customers]" as CUSTOMER <<reference>> {
+  {field} *customerId : UUID <<PK>>
+}
+
+entity "USER\n[05-Access]" as USER <<reference>> {
+  {field} *userId : UUID <<PK>>
 }
 BILLING_PLAN ||--o{ PLAN_RATE
 CUSTOMER ||--o{ SUBSCRIPTION
 BILLING_PLAN ||--o{ SUBSCRIPTION
 SUBSCRIPTION ||--o{ SUBSCRIPTION_PRICE
 PLAN_RATE ||--o{ SUBSCRIPTION_PRICE
+USER ||--o{ SUBSCRIPTION_PRICE
 SUBSCRIPTION ||--o{ COMMERCIAL_EXCEPTION
+USER ||--o{ COMMERCIAL_EXCEPTION
+USER |o--o{ COMMERCIAL_EXCEPTION
 SUBSCRIPTION ||--o{ PRICE_REVIEW
 PLAN_RATE ||--o{ PRICE_REVIEW
 COMMERCIAL_EXCEPTION |o--o{ PRICE_REVIEW
+USER |o--o{ PRICE_REVIEW
+USER ||--o{ MONTHLY_TARGET
 @enduml

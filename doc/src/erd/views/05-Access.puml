@@ -10,80 +10,80 @@ skinparam entity {
  BackgroundColor<<reference>> #EEF2F6
  BorderColor<<reference>> #94A3B8
 }
-title Roles and Permissions
+title Access
 entity "USER" as USER {
-  *userId : string <<PK>>
-  *email : string <<UK>>
-  *passwordHash : string
-  *state : UserState
-  *userType : UserType
-  emailVerifiedAt : datetime
-  guestExpiresAt : datetime
-  *failedLoginCount : int
-  blockedUntil : datetime
-  *version : int
+  {field} *userId : UUID <<PK>>
+  {field} *email : VARCHAR(254) <<UK>>
+  {field} *passwordHash : VARCHAR(255)
+  {field} *state : VARCHAR(32)
+  {field} *userType : VARCHAR(32)
+  {field} emailVerifiedAt : TIMESTAMP WITH TIME ZONE
+  {field} guestExpiresAt : TIMESTAMP WITH TIME ZONE
+  {field} *failedLoginCount : INTEGER
+  {field} blockedUntil : TIMESTAMP WITH TIME ZONE
+  {field} *version : INTEGER
 }
 
 entity "PREFERENCES" as PREFERENCES {
-  *userId : string <<PK, FK>>
-  language : string
-  theme : string
-  fontSize : string
-  contrast : string
-  defaultFilters : json
-  defaultViews : json
-  notificationDisplay : json
+  {field} *userId : UUID <<PK, FK>>
+  {field} language : VARCHAR(16)
+  {field} theme : VARCHAR(32)
+  {field} fontSize : VARCHAR(16)
+  {field} contrast : VARCHAR(32)
+  {field} defaultFilters : JSONB
+  {field} defaultViews : JSONB
+  {field} notificationDisplay : JSONB
 }
 
 entity "ROLE" as ROLE {
-  *roleId : string <<PK>>
-  *name : string <<UK>>
-  *isSystemRole : boolean
+  {field} *roleId : UUID <<PK>>
+  {field} *name : VARCHAR(200) <<UK>>
+  {field} *isSystemRole : BOOLEAN
 }
 
 entity "PERMISSION" as PERMISSION {
-  *permissionId : string <<PK>>
-  *code : string <<UK>>
+  {field} *permissionId : UUID <<PK>>
+  {field} *code : VARCHAR(64) <<UK>>
 }
 
 entity "USER_ROLE" as USER_ROLE {
-  *userId : string <<PK, FK>>
-  *roleId : string <<PK, FK>>
+  {field} *userId : UUID <<PK, FK>>
+  {field} *roleId : UUID <<PK, FK>>
 }
 
 entity "ROLE_PERMISSION" as ROLE_PERMISSION {
-  *roleId : string <<PK, FK>>
-  *permissionId : string <<PK, FK>>
+  {field} *roleId : UUID <<PK, FK>>
+  {field} *permissionId : UUID <<PK, FK>>
 }
 
 entity "SECTION" as SECTION {
-  *sectionId : string <<PK>>
-  *name : string <<UK>>
+  {field} *sectionId : UUID <<PK>>
+  {field} *name : VARCHAR(200) <<UK>>
 }
 
 entity "ACCESS_GRANT" as ACCESS_GRANT {
-  *grantId : string <<PK>>
-  *userId : string <<FK>>
-  *permissionId : string <<FK>>
-  customerId : string <<FK>>
-  sectionId : string <<FK>>
-  *grantedByUserId : string <<FK>>
-  *validFrom : datetime
-  validUntil : datetime
-  revokedAt : datetime
+  {field} *grantId : UUID <<PK>>
+  {field} *userId : UUID <<FK>>
+  {field} *permissionId : UUID <<FK>>
+  {field} customerId : UUID <<FK>>
+  {field} sectionId : UUID <<FK>>
+  {field} *grantedByUserId : UUID <<FK>>
+  {field} *validFrom : TIMESTAMP WITH TIME ZONE
+  {field} validUntil : TIMESTAMP WITH TIME ZONE
+  {field} revokedAt : TIMESTAMP WITH TIME ZONE
 }
 
 entity "USER_SESSION" as USER_SESSION {
-  *sessionId : string <<PK>>
-  *userId : string <<FK>>
-  *tokenHash : string <<UK>>
-  *createdAt : datetime
-  *lastActivityAt : datetime
-  *expiresAt : datetime
-  revokedAt : datetime
+  {field} *sessionId : UUID <<PK>>
+  {field} *userId : UUID <<FK>>
+  {field} *tokenHash : CHAR(64) <<UK>>
+  {field} *createdAt : TIMESTAMP WITH TIME ZONE
+  {field} *lastActivityAt : TIMESTAMP WITH TIME ZONE
+  {field} *expiresAt : TIMESTAMP WITH TIME ZONE
+  {field} revokedAt : TIMESTAMP WITH TIME ZONE
 }
-entity "CUSTOMER" as CUSTOMER <<reference>> {
-  *customerId : string <<PK>>
+entity "CUSTOMER\n[01-Customers]" as CUSTOMER <<reference>> {
+  {field} *customerId : UUID <<PK>>
 }
 USER ||--o| PREFERENCES
 USER ||--o{ USER_ROLE

@@ -10,99 +10,108 @@ skinparam entity {
  BackgroundColor<<reference>> #EEF2F6
  BorderColor<<reference>> #94A3B8
 }
-title Notifications and Collaboration
+title Notifications
 entity "NOTIFICATION_TEMPLATE" as NOTIFICATION_TEMPLATE {
-  *templateId : string <<PK>>
-  *code : string
-  *version : int
-  *channel : string
-  *subject : string
-  *body : text
+  {field} *templateId : UUID <<PK>>
+  {field} *code : VARCHAR(64)
+  {field} *version : INTEGER
+  {field} *channel : VARCHAR(16)
+  {field} *subject : TEXT
+  {field} *body : TEXT
 }
 
 entity "NOTIFICATION_RULE" as NOTIFICATION_RULE {
-  *ruleId : string <<PK>>
-  *configuredByUserId : string <<FK>>
-  *templateId : string <<FK>>
-  *triggerType : string
-  delayDays : int
-  thresholdAmount : decimal(19,4)
-  thresholdCurrency : char(3)
-  *frequencyDays : int
-  *recipientPolicy : string
-  *enabled : boolean
+  {field} *ruleId : UUID <<PK>>
+  {field} *configuredByUserId : UUID <<FK>>
+  {field} *templateId : UUID <<FK>>
+  {field} *triggerType : VARCHAR(64)
+  {field} delayDays : INTEGER
+  {field} thresholdAmount : NUMERIC(19,4)
+  {field} thresholdCurrency : CHAR(3)
+  {field} *frequencyDays : INTEGER
+  {field} *recipientPolicy : TEXT
+  {field} *enabled : BOOLEAN
 }
 
 entity "RULE_RECIPIENT" as RULE_RECIPIENT {
-  *recipientId : string <<PK>>
-  *ruleId : string <<FK>>
-  userId : string <<FK>>
-  contactId : string <<FK>>
+  {field} *recipientId : UUID <<PK>>
+  {field} *ruleId : UUID <<FK>>
+  {field} userId : UUID <<FK>>
+  {field} contactId : UUID <<FK>>
 }
 
 entity "NOTIFICATION" as NOTIFICATION {
-  *notificationId : string <<PK>>
-  userId : string <<FK>>
-  contactId : string <<FK>>
-  invoiceId : string <<FK>>
-  customerId : string <<FK>>
-  commentId : string <<FK>>
-  requestId : string <<FK>>
-  ruleId : string <<FK>>
-  *templateId : string <<FK>>
-  *eventKey : string
-  *deduplicationKey : string <<UK>>
-  *channel : string
-  *status : NotificationStatus
-  *scheduledAt : datetime
-  sentAt : datetime
-  *attemptCount : int
-  nextRetryAt : datetime
-  lastError : text
-  recipientSnapshot : json
+  {field} *notificationId : UUID <<PK>>
+  {field} userId : UUID <<FK>>
+  {field} contactId : UUID <<FK>>
+  {field} invoiceId : UUID <<FK>>
+  {field} customerId : UUID <<FK>>
+  {field} commentId : UUID <<FK>>
+  {field} requestId : UUID <<FK>>
+  {field} ruleId : UUID <<FK>>
+  {field} *templateId : UUID <<FK>>
+  {field} *eventKey : VARCHAR(255)
+  {field} *deduplicationKey : VARCHAR(255) <<UK>>
+  {field} *channel : VARCHAR(16)
+  {field} *status : VARCHAR(32)
+  {field} *scheduledAt : TIMESTAMP WITH TIME ZONE
+  {field} sentAt : TIMESTAMP WITH TIME ZONE
+  {field} *attemptCount : INTEGER
+  {field} nextRetryAt : TIMESTAMP WITH TIME ZONE
+  {field} lastError : TEXT
+  {field} recipientSnapshot : JSONB
 }
 
 entity "NOTIFICATION_ATTEMPT" as NOTIFICATION_ATTEMPT {
-  *attemptId : string <<PK>>
-  *notificationId : string <<FK>>
-  *attemptedAt : datetime
-  *status : string
-  providerMessageId : string
-  error : text
+  {field} *attemptId : UUID <<PK>>
+  {field} *notificationId : UUID <<FK>>
+  {field} *attemptedAt : TIMESTAMP WITH TIME ZONE
+  {field} *status : VARCHAR(32)
+  {field} providerMessageId : VARCHAR(255)
+  {field} error : TEXT
 }
 
 entity "COMMENT" as COMMENT {
-  *commentId : string <<PK>>
-  *invoiceId : string <<FK>>
-  *userId : string <<FK>>
-  *text : text
-  *createdAt : datetime
+  {field} *commentId : UUID <<PK>>
+  {field} *invoiceId : UUID <<FK>>
+  {field} *userId : UUID <<FK>>
+  {field} *text : TEXT
+  {field} *createdAt : TIMESTAMP WITH TIME ZONE
 }
 
 entity "COMMENT_MENTION" as COMMENT_MENTION {
-  *commentId : string <<PK, FK>>
-  *userId : string <<PK, FK>>
+  {field} *commentId : UUID <<PK, FK>>
+  {field} *userId : UUID <<PK, FK>>
 }
-entity "CANCELLATION_REQUEST" as CANCELLATION_REQUEST <<reference>> {
-  *requestId : string <<PK>>
-}
-
-entity "CONTACT" as CONTACT <<reference>> {
-  *contactId : string <<PK>>
+entity "CANCELLATION_REQUEST\n[08-Cancellation]" as CANCELLATION_REQUEST <<reference>> {
+  {field} *requestId : UUID <<PK>>
 }
 
-entity "CUSTOMER" as CUSTOMER <<reference>> {
-  *customerId : string <<PK>>
+entity "CONTACT\n[01-Customers]" as CONTACT <<reference>> {
+  {field} *contactId : UUID <<PK>>
 }
 
-entity "INVOICE" as INVOICE <<reference>> {
-  *invoiceId : string <<PK>>
+entity "CUSTOMER\n[01-Customers]" as CUSTOMER <<reference>> {
+  {field} *customerId : UUID <<PK>>
+}
+
+entity "INVOICE\n[03-Invoices]" as INVOICE <<reference>> {
+  {field} *invoiceId : UUID <<PK>>
+}
+
+entity "USER\n[05-Access]" as USER <<reference>> {
+  {field} *userId : UUID <<PK>>
 }
 INVOICE ||--o{ COMMENT
+USER ||--o{ COMMENT
 COMMENT ||--o{ COMMENT_MENTION
+USER ||--o{ COMMENT_MENTION
+USER ||--o{ NOTIFICATION_RULE
 NOTIFICATION_TEMPLATE ||--o{ NOTIFICATION_RULE
 NOTIFICATION_RULE ||--o{ RULE_RECIPIENT
+USER |o--o{ RULE_RECIPIENT
 CONTACT |o--o{ RULE_RECIPIENT
+USER |o--o{ NOTIFICATION
 CONTACT |o--o{ NOTIFICATION
 INVOICE |o--o{ NOTIFICATION
 CUSTOMER |o--o{ NOTIFICATION

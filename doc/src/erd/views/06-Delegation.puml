@@ -10,42 +10,42 @@ skinparam entity {
  BackgroundColor<<reference>> #EEF2F6
  BorderColor<<reference>> #94A3B8
 }
-title Assignments, Delegations and Substitutions
+title Delegation
 entity "CUSTOMER_ASSIGNMENT" as CUSTOMER_ASSIGNMENT {
-  *assignmentId : string <<PK>>
-  *userId : string <<FK>>
-  *customerId : string <<FK>>
-  *assignedByUserId : string <<FK>>
-  *validFrom : datetime
-  validUntil : datetime
+  {field} *assignmentId : UUID <<PK>>
+  {field} *userId : UUID <<FK>>
+  {field} *customerId : UUID <<FK>>
+  {field} *assignedByUserId : UUID <<FK>>
+  {field} *validFrom : TIMESTAMP WITH TIME ZONE
+  {field} validUntil : TIMESTAMP WITH TIME ZONE
 }
 
 entity "ACCOUNT_DELEGATION" as ACCOUNT_DELEGATION {
-  *delegationId : string <<PK>>
-  *assignmentId : string <<FK>>
-  *delegatedToUserId : string <<FK>>
-  *authorizedByUserId : string <<FK>>
-  *startAt : datetime
-  *validUntil : datetime
-  revokedAt : datetime
-  *status : DelegationStatus
+  {field} *delegationId : UUID <<PK>>
+  {field} *assignmentId : UUID <<FK>>
+  {field} *delegatedToUserId : UUID <<FK>>
+  {field} *authorizedByUserId : UUID <<FK>>
+  {field} *startAt : TIMESTAMP WITH TIME ZONE
+  {field} *validUntil : TIMESTAMP WITH TIME ZONE
+  {field} revokedAt : TIMESTAMP WITH TIME ZONE
+  {field} *status : VARCHAR(32)
 }
 
 entity "APPROVER_SUBSTITUTION" as APPROVER_SUBSTITUTION {
-  *substitutionId : string <<PK>>
-  *primaryUserId : string <<FK>>
-  *substituteUserId : string <<FK>>
-  *authorizedByUserId : string <<FK>>
-  *startAt : datetime
-  *validUntil : datetime
-  revokedAt : datetime
+  {field} *substitutionId : UUID <<PK>>
+  {field} *primaryUserId : UUID <<FK>>
+  {field} *substituteUserId : UUID <<FK>>
+  {field} *authorizedByUserId : UUID <<FK>>
+  {field} *startAt : TIMESTAMP WITH TIME ZONE
+  {field} *validUntil : TIMESTAMP WITH TIME ZONE
+  {field} revokedAt : TIMESTAMP WITH TIME ZONE
 }
-entity "CUSTOMER" as CUSTOMER <<reference>> {
-  *customerId : string <<PK>>
+entity "CUSTOMER\n[01-Customers]" as CUSTOMER <<reference>> {
+  {field} *customerId : UUID <<PK>>
 }
 
-entity "USER" as USER <<reference>> {
-  *userId : string <<PK>>
+entity "USER\n[05-Access]" as USER <<reference>> {
+  {field} *userId : UUID <<PK>>
 }
 USER ||--o{ CUSTOMER_ASSIGNMENT
 CUSTOMER ||--o{ CUSTOMER_ASSIGNMENT

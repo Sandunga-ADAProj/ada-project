@@ -10,79 +10,83 @@ skinparam entity {
  BackgroundColor<<reference>> #EEF2F6
  BorderColor<<reference>> #94A3B8
 }
-title Customers and Calendar
+title Customers
 entity "CUSTOMER" as CUSTOMER {
-  *customerId : string <<PK>>
-  *commercialName : string
-  tradingName : string
-  *legalName : string
-  taxId : string
-  taxAddress : string
-  *country : string
-  *currency : char(3)
-  *companyEmail : string
-  emailVerifiedAt : datetime
-  *calendarId : string <<FK>>
-  *status : CustomerStatus
-  *standing : AccountStanding
-  *version : int
+  {field} *customerId : UUID <<PK>>
+  {field} *commercialName : VARCHAR(200)
+  {field} tradingName : VARCHAR(200)
+  {field} *legalName : VARCHAR(200)
+  {field} taxId : UUID
+  {field} taxAddress : TEXT
+  {field} *country : CHAR(2)
+  {field} *currency : CHAR(3)
+  {field} *companyEmail : VARCHAR(254)
+  {field} emailVerifiedAt : TIMESTAMP WITH TIME ZONE
+  {field} *calendarId : UUID <<FK>>
+  {field} *status : VARCHAR(32)
+  {field} *standing : VARCHAR(32)
+  {field} *version : INTEGER
 }
 
 entity "CONTACT" as CONTACT {
-  *contactId : string <<PK>>
-  *customerId : string <<FK>>
-  name : string
-  email : string
-  phone : string
-  *isPrimary : boolean
-  *isBillingContact : boolean
-  *state : ContactState
-  anonymizedAt : datetime
+  {field} *contactId : UUID <<PK>>
+  {field} *customerId : UUID <<FK>>
+  {field} name : VARCHAR(200)
+  {field} email : VARCHAR(254)
+  {field} phone : VARCHAR(32)
+  {field} *isPrimary : BOOLEAN
+  {field} *isBillingContact : BOOLEAN
+  {field} *state : VARCHAR(32)
+  {field} anonymizedAt : TIMESTAMP WITH TIME ZONE
 }
 
 entity "CUSTOMER_TAG" as CUSTOMER_TAG {
-  *tagId : string <<PK>>
-  *name : string <<UK>>
+  {field} *tagId : UUID <<PK>>
+  {field} *name : VARCHAR(200) <<UK>>
 }
 
 entity "CUSTOMER_TAG_ASSIGNMENT" as CUSTOMER_TAG_ASSIGNMENT {
-  *customerId : string <<PK, FK>>
-  *tagId : string <<PK, FK>>
+  {field} *customerId : UUID <<PK, FK>>
+  {field} *tagId : UUID <<PK, FK>>
 }
 
 entity "BUSINESS_CALENDAR" as BUSINESS_CALENDAR {
-  *calendarId : string <<PK>>
-  *name : string
-  *region : string
-  *timezone : string
-  *workingWeekdays : string
+  {field} *calendarId : UUID <<PK>>
+  {field} *name : VARCHAR(200)
+  {field} *region : VARCHAR(100)
+  {field} *timezone : VARCHAR(64)
+  {field} *workingWeekdays : VARCHAR(32)
 }
 
 entity "CALENDAR_EXCEPTION" as CALENDAR_EXCEPTION {
-  *calendarId : string <<PK, FK>>
-  *date : date <<PK>>
-  *isWorkingDay : boolean
-  *description : string
+  {field} *calendarId : UUID <<PK, FK>>
+  {field} *date : DATE <<PK>>
+  {field} *isWorkingDay : BOOLEAN
+  {field} *description : TEXT
 }
 
 entity "CONTACT_CONSENT" as CONTACT_CONSENT {
-  *consentId : string <<PK>>
-  *contactId : string <<FK>>
-  *purpose : string
-  *grantedAt : datetime
-  withdrawnAt : datetime
-  *evidenceRef : string
+  {field} *consentId : UUID <<PK>>
+  {field} *contactId : UUID <<FK>>
+  {field} *purpose : VARCHAR(64)
+  {field} *grantedAt : TIMESTAMP WITH TIME ZONE
+  {field} withdrawnAt : TIMESTAMP WITH TIME ZONE
+  {field} *evidenceRef : TEXT
 }
 
 entity "EMAIL_VERIFICATION" as EMAIL_VERIFICATION {
-  *verificationId : string <<PK>>
-  userId : string <<FK>>
-  customerId : string <<FK>>
-  *targetEmail : string
-  *tokenHash : string <<UK>>
-  *expiresAt : datetime
-  consumedAt : datetime
+  {field} *verificationId : UUID <<PK>>
+  {field} userId : UUID <<FK>>
+  {field} customerId : UUID <<FK>>
+  {field} *targetEmail : VARCHAR(254)
+  {field} *tokenHash : CHAR(64) <<UK>>
+  {field} *expiresAt : TIMESTAMP WITH TIME ZONE
+  {field} consumedAt : TIMESTAMP WITH TIME ZONE
 }
+entity "USER\n[05-Access]" as USER <<reference>> {
+  {field} *userId : UUID <<PK>>
+}
+USER |o--o{ EMAIL_VERIFICATION
 CUSTOMER |o--o{ EMAIL_VERIFICATION
 BUSINESS_CALENDAR ||--o{ CUSTOMER
 CUSTOMER ||--o{ CONTACT

@@ -1,0 +1,660 @@
+﻿@startuml CorrectedERD
+hide circle
+skinparam linetype polyline
+skinparam nodesep 65
+skinparam ranksep 90
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam entity {
+ BackgroundColor #FFFFFF
+ BorderColor #2B3E6A
+ FontColor #000000
+}
+title Physical ERD
+
+package "Access" {
+ entity "USER" as USER {
+  {field} *userId : UUID <<PK>>
+  {field} *email : VARCHAR(254) <<UK>>
+  {field} *passwordHash : VARCHAR(255)
+  {field} *state : VARCHAR(32)
+  {field} *userType : VARCHAR(32)
+  {field} emailVerifiedAt : TIMESTAMP WITH TIME ZONE
+  {field} guestExpiresAt : TIMESTAMP WITH TIME ZONE
+  {field} *failedLoginCount : INTEGER
+  {field} blockedUntil : TIMESTAMP WITH TIME ZONE
+  {field} *version : INTEGER
+ }
+ entity "PREFERENCES" as PREFERENCES {
+  {field} *userId : UUID <<PK, FK>>
+  {field} language : VARCHAR(16)
+  {field} theme : VARCHAR(32)
+  {field} fontSize : VARCHAR(16)
+  {field} contrast : VARCHAR(32)
+  {field} defaultFilters : JSONB
+  {field} defaultViews : JSONB
+  {field} notificationDisplay : JSONB
+ }
+ entity "ROLE" as ROLE {
+  {field} *roleId : UUID <<PK>>
+  {field} *name : VARCHAR(200) <<UK>>
+  {field} *isSystemRole : BOOLEAN
+ }
+ entity "PERMISSION" as PERMISSION {
+  {field} *permissionId : UUID <<PK>>
+  {field} *code : VARCHAR(64) <<UK>>
+ }
+ entity "USER_ROLE" as USER_ROLE {
+  {field} *userId : UUID <<PK, FK>>
+  {field} *roleId : UUID <<PK, FK>>
+ }
+ entity "ROLE_PERMISSION" as ROLE_PERMISSION {
+  {field} *roleId : UUID <<PK, FK>>
+  {field} *permissionId : UUID <<PK, FK>>
+ }
+ entity "SECTION" as SECTION {
+  {field} *sectionId : UUID <<PK>>
+  {field} *name : VARCHAR(200) <<UK>>
+ }
+ entity "ACCESS_GRANT" as ACCESS_GRANT {
+  {field} *grantId : UUID <<PK>>
+  {field} *userId : UUID <<FK>>
+  {field} *permissionId : UUID <<FK>>
+  {field} customerId : UUID <<FK>>
+  {field} sectionId : UUID <<FK>>
+  {field} *grantedByUserId : UUID <<FK>>
+  {field} *validFrom : TIMESTAMP WITH TIME ZONE
+  {field} validUntil : TIMESTAMP WITH TIME ZONE
+  {field} revokedAt : TIMESTAMP WITH TIME ZONE
+ }
+ entity "CUSTOMER_ASSIGNMENT" as CUSTOMER_ASSIGNMENT {
+  {field} *assignmentId : UUID <<PK>>
+  {field} *userId : UUID <<FK>>
+  {field} *customerId : UUID <<FK>>
+  {field} *assignedByUserId : UUID <<FK>>
+  {field} *validFrom : TIMESTAMP WITH TIME ZONE
+  {field} validUntil : TIMESTAMP WITH TIME ZONE
+ }
+ entity "ACCOUNT_DELEGATION" as ACCOUNT_DELEGATION {
+  {field} *delegationId : UUID <<PK>>
+  {field} *assignmentId : UUID <<FK>>
+  {field} *delegatedToUserId : UUID <<FK>>
+  {field} *authorizedByUserId : UUID <<FK>>
+  {field} *startAt : TIMESTAMP WITH TIME ZONE
+  {field} *validUntil : TIMESTAMP WITH TIME ZONE
+  {field} revokedAt : TIMESTAMP WITH TIME ZONE
+  {field} *status : VARCHAR(32)
+ }
+ entity "APPROVER_SUBSTITUTION" as APPROVER_SUBSTITUTION {
+  {field} *substitutionId : UUID <<PK>>
+  {field} *primaryUserId : UUID <<FK>>
+  {field} *substituteUserId : UUID <<FK>>
+  {field} *authorizedByUserId : UUID <<FK>>
+  {field} *startAt : TIMESTAMP WITH TIME ZONE
+  {field} *validUntil : TIMESTAMP WITH TIME ZONE
+  {field} revokedAt : TIMESTAMP WITH TIME ZONE
+ }
+ entity "USER_SESSION" as USER_SESSION {
+  {field} *sessionId : UUID <<PK>>
+  {field} *userId : UUID <<FK>>
+  {field} *tokenHash : CHAR(64) <<UK>>
+  {field} *createdAt : TIMESTAMP WITH TIME ZONE
+  {field} *lastActivityAt : TIMESTAMP WITH TIME ZONE
+  {field} *expiresAt : TIMESTAMP WITH TIME ZONE
+  {field} revokedAt : TIMESTAMP WITH TIME ZONE
+ }
+ entity "EMAIL_VERIFICATION" as EMAIL_VERIFICATION {
+  {field} *verificationId : UUID <<PK>>
+  {field} userId : UUID <<FK>>
+  {field} customerId : UUID <<FK>>
+  {field} *targetEmail : VARCHAR(254)
+  {field} *tokenHash : CHAR(64) <<UK>>
+  {field} *expiresAt : TIMESTAMP WITH TIME ZONE
+  {field} consumedAt : TIMESTAMP WITH TIME ZONE
+ }
+}
+
+package "Customers" {
+ entity "CUSTOMER" as CUSTOMER {
+  {field} *customerId : UUID <<PK>>
+  {field} *commercialName : VARCHAR(200)
+  {field} tradingName : VARCHAR(200)
+  {field} *legalName : VARCHAR(200)
+  {field} taxId : UUID
+  {field} taxAddress : TEXT
+  {field} *country : CHAR(2)
+  {field} *currency : CHAR(3)
+  {field} *companyEmail : VARCHAR(254)
+  {field} emailVerifiedAt : TIMESTAMP WITH TIME ZONE
+  {field} *calendarId : UUID <<FK>>
+  {field} *status : VARCHAR(32)
+  {field} *standing : VARCHAR(32)
+  {field} *version : INTEGER
+ }
+ entity "CONTACT" as CONTACT {
+  {field} *contactId : UUID <<PK>>
+  {field} *customerId : UUID <<FK>>
+  {field} name : VARCHAR(200)
+  {field} email : VARCHAR(254)
+  {field} phone : VARCHAR(32)
+  {field} *isPrimary : BOOLEAN
+  {field} *isBillingContact : BOOLEAN
+  {field} *state : VARCHAR(32)
+  {field} anonymizedAt : TIMESTAMP WITH TIME ZONE
+ }
+ entity "CUSTOMER_TAG" as CUSTOMER_TAG {
+  {field} *tagId : UUID <<PK>>
+  {field} *name : VARCHAR(200) <<UK>>
+ }
+ entity "CUSTOMER_TAG_ASSIGNMENT" as CUSTOMER_TAG_ASSIGNMENT {
+  {field} *customerId : UUID <<PK, FK>>
+  {field} *tagId : UUID <<PK, FK>>
+ }
+ entity "BUSINESS_CALENDAR" as BUSINESS_CALENDAR {
+  {field} *calendarId : UUID <<PK>>
+  {field} *name : VARCHAR(200)
+  {field} *region : VARCHAR(100)
+  {field} *timezone : VARCHAR(64)
+  {field} *workingWeekdays : VARCHAR(32)
+ }
+ entity "CALENDAR_EXCEPTION" as CALENDAR_EXCEPTION {
+  {field} *calendarId : UUID <<PK, FK>>
+  {field} *date : DATE <<PK>>
+  {field} *isWorkingDay : BOOLEAN
+  {field} *description : TEXT
+ }
+ entity "CONTACT_CONSENT" as CONTACT_CONSENT {
+  {field} *consentId : UUID <<PK>>
+  {field} *contactId : UUID <<FK>>
+  {field} *purpose : VARCHAR(64)
+  {field} *grantedAt : TIMESTAMP WITH TIME ZONE
+  {field} withdrawnAt : TIMESTAMP WITH TIME ZONE
+  {field} *evidenceRef : TEXT
+ }
+}
+
+package "Subscriptions" {
+ entity "BILLING_PLAN" as BILLING_PLAN {
+  {field} *billingPlanId : UUID <<PK>>
+  {field} *name : VARCHAR(200)
+  {field} *enabled : BOOLEAN
+ }
+ entity "PLAN_RATE" as PLAN_RATE {
+  {field} *rateId : UUID <<PK>>
+  {field} *billingPlanId : UUID <<FK>>
+  {field} *version : INTEGER
+  {field} *revenueMin : NUMERIC(19,4)
+  {field} revenueMax : NUMERIC(19,4)
+  {field} *currency : CHAR(3)
+  {field} *basePrice : NUMERIC(19,4)
+  {field} *minPrice : NUMERIC(19,4)
+  {field} *maxPrice : NUMERIC(19,4)
+  {field} *validFrom : DATE
+  {field} validUntil : DATE
+ }
+ entity "SUBSCRIPTION" as SUBSCRIPTION {
+  {field} *subscriptionId : UUID <<PK>>
+  {field} *customerId : UUID <<FK>>
+  {field} *billingPlanId : UUID <<FK>>
+  {field} *startDate : DATE
+  {field} endDate : DATE
+  {field} *billingAnchorDay : INTEGER
+  {field} *paymentTermsDays : INTEGER
+  {field} *status : VARCHAR(32)
+  {field} *version : INTEGER
+ }
+ entity "SUBSCRIPTION_PRICE" as SUBSCRIPTION_PRICE {
+  {field} *priceId : UUID <<PK>>
+  {field} *subscriptionId : UUID <<FK>>
+  {field} *rateId : UUID <<FK>>
+  {field} *price : NUMERIC(19,4)
+  {field} *currency : CHAR(3)
+  {field} *validFrom : DATE
+  {field} validUntil : DATE
+  {field} *changedByUserId : UUID <<FK>>
+  {field} *changedAt : TIMESTAMP WITH TIME ZONE
+  {field} *reason : TEXT
+ }
+ entity "COMMERCIAL_EXCEPTION" as COMMERCIAL_EXCEPTION {
+  {field} *exceptionId : UUID <<PK>>
+  {field} *subscriptionId : UUID <<FK>>
+  {field} *proposedByUserId : UUID <<FK>>
+  {field} reviewedByUserId : UUID <<FK>>
+  {field} *type : VARCHAR(32)
+  {field} *value : NUMERIC(19,4)
+  {field} *valueUnit : VARCHAR(16)
+  {field} *reason : TEXT
+  {field} *startDate : DATE
+  {field} *endDate : DATE
+  {field} *status : VARCHAR(32)
+  {field} *proposedAt : TIMESTAMP WITH TIME ZONE
+  {field} reviewedAt : TIMESTAMP WITH TIME ZONE
+  {field} decisionReason : TEXT
+ }
+ entity "PRICE_REVIEW" as PRICE_REVIEW {
+  {field} *reviewId : UUID <<PK>>
+  {field} *subscriptionId : UUID <<FK>>
+  {field} *rateId : UUID <<FK>>
+  {field} exceptionId : UUID <<FK>>
+  {field} *reviewYear : INTEGER
+  {field} *dataSource : TEXT
+  {field} *previousPrice : NUMERIC(19,4)
+  {field} proposedPrice : NUMERIC(19,4)
+  {field} *reason : TEXT
+  {field} *status : VARCHAR(32)
+  {field} reviewedByUserId : UUID <<FK>>
+  {field} reviewedAt : TIMESTAMP WITH TIME ZONE
+  {field} effectiveFrom : DATE
+ }
+ entity "MONTHLY_TARGET" as MONTHLY_TARGET {
+  {field} *targetId : UUID <<PK>>
+  {field} *month : DATE
+  {field} *currency : CHAR(3)
+  {field} *billingTarget : NUMERIC(19,4)
+  {field} *collectionTarget : NUMERIC(19,4)
+  {field} *updatedByUserId : UUID <<FK>>
+  {field} *updatedAt : TIMESTAMP WITH TIME ZONE
+ }
+}
+
+package "Invoices" {
+ entity "FINANCIAL_PERIOD" as FINANCIAL_PERIOD {
+  {field} *financialPeriodId : UUID <<PK>>
+  {field} *startDate : DATE
+  {field} *endDate : DATE
+  {field} *locked : BOOLEAN
+  {field} lockedByUserId : UUID <<FK>>
+  {field} lockedAt : TIMESTAMP WITH TIME ZONE
+ }
+ entity "INVOICE_SEQUENCE" as INVOICE_SEQUENCE {
+  {field} *series : VARCHAR(16) <<PK>>
+  {field} *year : INTEGER <<PK>>
+  {field} *nextNumber : BIGINT
+ }
+ entity "INVOICE" as INVOICE {
+  {field} *invoiceId : UUID <<PK>>
+  {field} correctedInvoiceId : UUID <<FK>>
+  {field} correctionReason : TEXT
+  {field} invoiceNumber : VARCHAR(64) <<UK>>
+  {field} *customerId : UUID <<FK>>
+  {field} subscriptionId : UUID <<FK>>
+  {field} responsibleUserId : UUID <<FK>>
+  {field} createdByUserId : UUID <<FK>>
+  {field} *financialPeriodId : UUID <<FK>>
+  {field} *type : VARCHAR(32)
+  {field} *status : VARCHAR(32)
+  {field} *createdAt : TIMESTAMP WITH TIME ZONE
+  {field} invoiceDate : DATE
+  {field} issuedAt : TIMESTAMP WITH TIME ZONE
+  {field} dueDate : DATE
+  {field} billingCycleStart : DATE
+  {field} billingCycleEnd : DATE
+  {field} *creationKey : VARCHAR(128) <<UK>>
+  {field} issuanceKey : VARCHAR(128) <<UK>>
+  {field} currency : CHAR(3)
+  {field} fiscalSnapshot : JSONB
+  {field} subtotal : NUMERIC(19,4)
+  {field} vatAmount : NUMERIC(19,4)
+  {field} total : NUMERIC(19,4)
+  {field} *version : INTEGER
+ }
+ entity "INVOICE_LINE" as INVOICE_LINE {
+  {field} *invoiceLineId : UUID <<PK>>
+  {field} *invoiceId : UUID <<FK>>
+  {field} *position : INTEGER
+  {field} *description : TEXT
+  {field} *quantity : NUMERIC(19,4)
+  {field} *unitPrice : NUMERIC(19,4)
+  {field} *taxRate : NUMERIC(9,6)
+ }
+ entity "PERIOD_OVERRIDE" as PERIOD_OVERRIDE {
+  {field} *overrideId : UUID <<PK>>
+  {field} *financialPeriodId : UUID <<FK>>
+  {field} *invoiceId : UUID <<FK>>
+  {field} *operation : VARCHAR(32)
+  {field} *requestedByUserId : UUID <<FK>>
+  {field} authorizedByUserId : UUID <<FK>>
+  {field} *reason : TEXT
+  {field} *status : VARCHAR(32)
+  {field} *requestedAt : TIMESTAMP WITH TIME ZONE
+  {field} decidedAt : TIMESTAMP WITH TIME ZONE
+  {field} consumedAt : TIMESTAMP WITH TIME ZONE
+ }
+ entity "DOCUMENT" as DOCUMENT {
+  {field} *documentId : UUID <<PK>>
+  {field} *storageKey : TEXT <<UK>>
+  {field} *originalName : VARCHAR(255)
+  {field} *mimeType : VARCHAR(127)
+  {field} *sizeBytes : BIGINT
+  {field} *sha256 : CHAR(64)
+  {field} *createdAt : TIMESTAMP WITH TIME ZONE
+  {field} uploadedByUserId : UUID <<FK>>
+  {field} *kind : VARCHAR(32)
+  {field} *scanStatus : VARCHAR(32)
+  {field} retainUntil : DATE
+  {field} *immutable : BOOLEAN
+ }
+ entity "CUSTOMER_DOCUMENT" as CUSTOMER_DOCUMENT {
+  {field} *customerId : UUID <<PK, FK>>
+  {field} *documentId : UUID <<PK, FK>>
+ }
+ entity "INVOICE_DOCUMENT" as INVOICE_DOCUMENT {
+  {field} *invoiceId : UUID <<PK, FK>>
+  {field} *documentId : UUID <<PK, FK>>
+  {field} *purpose : VARCHAR(64)
+ }
+ entity "ACCOUNTING_EXPORT_PACKAGE" as ACCOUNTING_EXPORT_PACKAGE {
+  {field} *exportId : UUID <<PK>>
+  {field} *financialPeriodId : UUID <<FK>>
+  {field} *requestedByUserId : UUID <<FK>>
+  {field} documentId : UUID <<FK>>
+  {field} *format : VARCHAR(32)
+  {field} *filters : JSONB
+  {field} *version : INTEGER
+  {field} *status : VARCHAR(32)
+  {field} *requestedAt : TIMESTAMP WITH TIME ZONE
+  {field} generatedAt : TIMESTAMP WITH TIME ZONE
+  {field} *isOutdated : BOOLEAN
+  {field} *sourceRevision : VARCHAR(128)
+  {field} *isBulk : BOOLEAN
+ }
+}
+
+package "Banking" {
+ entity "BANK_CONNECTION" as BANK_CONNECTION {
+  {field} *connectionId : UUID <<PK>>
+  {field} *provider : VARCHAR(64)
+  {field} *externalAccountId : VARCHAR(255)
+  {field} *credentialSecretRef : VARCHAR(255)
+  {field} checkpoint : VARCHAR(255)
+  {field} lastSuccessfulSyncAt : TIMESTAMP WITH TIME ZONE
+  {field} *simulated : BOOLEAN
+ }
+ entity "BANK_TRANSACTION" as BANK_TRANSACTION {
+  {field} *bankTransactionId : UUID <<PK>>
+  {field} *connectionId : UUID <<FK>>
+  {field} *externalTransactionId : VARCHAR(255)
+  {field} reference : VARCHAR(255)
+  {field} *amount : NUMERIC(19,4)
+  {field} *currency : CHAR(3)
+  {field} *valueDate : DATE
+  {field} metadata : JSONB
+  {field} *status : VARCHAR(32)
+  {field} *version : INTEGER
+ }
+ entity "PAYMENT_ALLOCATION" as PAYMENT_ALLOCATION {
+  {field} *allocationId : UUID <<PK>>
+  {field} *bankTransactionId : UUID <<FK>>
+  {field} *invoiceId : UUID <<FK>>
+  {field} *amountAllocated : NUMERIC(19,4)
+  {field} *allocatedAt : TIMESTAMP WITH TIME ZONE
+  {field} allocatedByUserId : UUID <<FK>>
+  {field} *origin : VARCHAR(32)
+  {field} *idempotencyKey : VARCHAR(128) <<UK>>
+ }
+ entity "PAYMENT_REVIEW" as PAYMENT_REVIEW {
+  {field} *reviewId : UUID <<PK>>
+  {field} *bankTransactionId : UUID <<FK>>
+  {field} *reviewedByUserId : UUID <<FK>>
+  {field} *decision : VARCHAR(32)
+  {field} *reason : TEXT
+  {field} *reviewedAt : TIMESTAMP WITH TIME ZONE
+ }
+}
+
+package "Workflows" {
+ entity "COMMENT" as COMMENT {
+  {field} *commentId : UUID <<PK>>
+  {field} *invoiceId : UUID <<FK>>
+  {field} *userId : UUID <<FK>>
+  {field} *text : TEXT
+  {field} *createdAt : TIMESTAMP WITH TIME ZONE
+ }
+ entity "COMMENT_MENTION" as COMMENT_MENTION {
+  {field} *commentId : UUID <<PK, FK>>
+  {field} *userId : UUID <<PK, FK>>
+ }
+ entity "CANCELLATION_REQUEST" as CANCELLATION_REQUEST {
+  {field} *requestId : UUID <<PK>>
+  {field} *customerId : UUID <<FK>>
+  {field} *requestedByUserId : UUID <<FK>>
+  {field} processedByUserId : UUID <<FK>>
+  {field} *requestedAt : TIMESTAMP WITH TIME ZONE
+  {field} *requestedEffectiveDate : DATE
+  {field} effectiveDate : DATE
+  {field} *reason : TEXT
+  {field} *balanceAtRequest : NUMERIC(19,4)
+  {field} *balanceCurrency : CHAR(3)
+  {field} *status : VARCHAR(32)
+  {field} processedAt : TIMESTAMP WITH TIME ZONE
+  {field} decisionReason : TEXT
+  {field} executedAt : TIMESTAMP WITH TIME ZONE
+ }
+}
+
+package "Notifications" {
+ entity "NOTIFICATION_TEMPLATE" as NOTIFICATION_TEMPLATE {
+  {field} *templateId : UUID <<PK>>
+  {field} *code : VARCHAR(64)
+  {field} *version : INTEGER
+  {field} *channel : VARCHAR(16)
+  {field} *subject : TEXT
+  {field} *body : TEXT
+ }
+ entity "NOTIFICATION_RULE" as NOTIFICATION_RULE {
+  {field} *ruleId : UUID <<PK>>
+  {field} *configuredByUserId : UUID <<FK>>
+  {field} *templateId : UUID <<FK>>
+  {field} *triggerType : VARCHAR(64)
+  {field} delayDays : INTEGER
+  {field} thresholdAmount : NUMERIC(19,4)
+  {field} thresholdCurrency : CHAR(3)
+  {field} *frequencyDays : INTEGER
+  {field} *recipientPolicy : TEXT
+  {field} *enabled : BOOLEAN
+ }
+ entity "RULE_RECIPIENT" as RULE_RECIPIENT {
+  {field} *recipientId : UUID <<PK>>
+  {field} *ruleId : UUID <<FK>>
+  {field} userId : UUID <<FK>>
+  {field} contactId : UUID <<FK>>
+ }
+ entity "NOTIFICATION" as NOTIFICATION {
+  {field} *notificationId : UUID <<PK>>
+  {field} userId : UUID <<FK>>
+  {field} contactId : UUID <<FK>>
+  {field} invoiceId : UUID <<FK>>
+  {field} customerId : UUID <<FK>>
+  {field} commentId : UUID <<FK>>
+  {field} requestId : UUID <<FK>>
+  {field} ruleId : UUID <<FK>>
+  {field} *templateId : UUID <<FK>>
+  {field} *eventKey : VARCHAR(255)
+  {field} *deduplicationKey : VARCHAR(255) <<UK>>
+  {field} *channel : VARCHAR(16)
+  {field} *status : VARCHAR(32)
+  {field} *scheduledAt : TIMESTAMP WITH TIME ZONE
+  {field} sentAt : TIMESTAMP WITH TIME ZONE
+  {field} *attemptCount : INTEGER
+  {field} nextRetryAt : TIMESTAMP WITH TIME ZONE
+  {field} lastError : TEXT
+  {field} recipientSnapshot : JSONB
+ }
+ entity "NOTIFICATION_ATTEMPT" as NOTIFICATION_ATTEMPT {
+  {field} *attemptId : UUID <<PK>>
+  {field} *notificationId : UUID <<FK>>
+  {field} *attemptedAt : TIMESTAMP WITH TIME ZONE
+  {field} *status : VARCHAR(32)
+  {field} providerMessageId : VARCHAR(255)
+  {field} error : TEXT
+ }
+}
+
+package "Operations" {
+ entity "BUSINESS_RULE" as BUSINESS_RULE {
+  {field} *ruleId : UUID <<PK>>
+  {field} *name : VARCHAR(200)
+  {field} *version : INTEGER
+  {field} *value : JSONB
+  {field} *valueType : VARCHAR(32)
+  {field} *validFrom : TIMESTAMP WITH TIME ZONE
+  {field} validUntil : TIMESTAMP WITH TIME ZONE
+  {field} *changedByUserId : UUID <<FK>>
+  {field} *changedAt : TIMESTAMP WITH TIME ZONE
+  {field} *enabled : BOOLEAN
+ }
+ entity "AUDIT_EVENT" as AUDIT_EVENT {
+  {field} *auditId : UUID <<PK>>
+  {field} actorUserId : UUID <<FK>>
+  {field} *actorType : VARCHAR(32)
+  {field} *entityType : VARCHAR(64)
+  {field} *entityId : UUID
+  {field} customerId : UUID <<FK>>
+  {field} *action : VARCHAR(64)
+  {field} *occurredAt : TIMESTAMP WITH TIME ZONE
+  {field} reason : TEXT
+  {field} changes : JSONB
+  {field} correlationId : VARCHAR(128)
+ }
+ entity "USER_BOOKMARK" as USER_BOOKMARK {
+  {field} *bookmarkId : UUID <<PK>>
+  {field} *userId : UUID <<FK>>
+  {field} customerId : UUID <<FK>>
+  {field} invoiceId : UUID <<FK>>
+  {field} contactId : UUID <<FK>>
+  {field} *createdAt : TIMESTAMP WITH TIME ZONE
+ }
+ entity "USER_RECENT" as USER_RECENT {
+  {field} *recentId : UUID <<PK>>
+  {field} *userId : UUID <<FK>>
+  {field} customerId : UUID <<FK>>
+  {field} invoiceId : UUID <<FK>>
+  {field} contactId : UUID <<FK>>
+  {field} *lastViewedAt : TIMESTAMP WITH TIME ZONE
+ }
+ entity "BACKGROUND_JOB" as BACKGROUND_JOB {
+  {field} *jobId : UUID <<PK>>
+  {field} *type : VARCHAR(32)
+  {field} requestedByUserId : UUID <<FK>>
+  {field} *status : VARCHAR(32)
+  {field} *createdAt : TIMESTAMP WITH TIME ZONE
+  {field} startedAt : TIMESTAMP WITH TIME ZONE
+  {field} finishedAt : TIMESTAMP WITH TIME ZONE
+  {field} *idempotencyKey : VARCHAR(128) <<UK>>
+  {field} result : JSONB
+  {field} error : TEXT
+ }
+ entity "JOB_ITEM" as JOB_ITEM {
+  {field} *itemId : UUID <<PK>>
+  {field} *jobId : UUID <<FK>>
+  {field} *entityType : VARCHAR(64)
+  {field} *entityId : UUID
+  {field} *status : VARCHAR(32)
+  {field} error : TEXT
+ }
+}
+
+USER ||--o| PREFERENCES
+USER ||--o{ USER_ROLE
+ROLE ||--o{ USER_ROLE
+ROLE ||--o{ ROLE_PERMISSION
+PERMISSION ||--o{ ROLE_PERMISSION
+USER ||--o{ ACCESS_GRANT
+PERMISSION ||--o{ ACCESS_GRANT
+CUSTOMER |o--o{ ACCESS_GRANT
+SECTION |o--o{ ACCESS_GRANT
+USER ||--o{ ACCESS_GRANT
+USER ||--o{ CUSTOMER_ASSIGNMENT
+CUSTOMER ||--o{ CUSTOMER_ASSIGNMENT
+USER ||--o{ CUSTOMER_ASSIGNMENT
+CUSTOMER_ASSIGNMENT ||--o{ ACCOUNT_DELEGATION
+USER ||--o{ ACCOUNT_DELEGATION
+USER ||--o{ ACCOUNT_DELEGATION
+USER ||--o{ APPROVER_SUBSTITUTION
+USER ||--o{ APPROVER_SUBSTITUTION
+USER ||--o{ APPROVER_SUBSTITUTION
+USER ||--o{ USER_SESSION
+USER |o--o{ EMAIL_VERIFICATION
+CUSTOMER |o--o{ EMAIL_VERIFICATION
+BUSINESS_CALENDAR ||--o{ CUSTOMER
+CUSTOMER ||--o{ CONTACT
+CUSTOMER ||--o{ CUSTOMER_TAG_ASSIGNMENT
+CUSTOMER_TAG ||--o{ CUSTOMER_TAG_ASSIGNMENT
+BUSINESS_CALENDAR ||--o{ CALENDAR_EXCEPTION
+BILLING_PLAN ||--o{ PLAN_RATE
+CUSTOMER ||--o{ SUBSCRIPTION
+BILLING_PLAN ||--o{ SUBSCRIPTION
+SUBSCRIPTION ||--o{ SUBSCRIPTION_PRICE
+PLAN_RATE ||--o{ SUBSCRIPTION_PRICE
+USER ||--o{ SUBSCRIPTION_PRICE
+SUBSCRIPTION ||--o{ COMMERCIAL_EXCEPTION
+USER ||--o{ COMMERCIAL_EXCEPTION
+USER |o--o{ COMMERCIAL_EXCEPTION
+SUBSCRIPTION ||--o{ PRICE_REVIEW
+PLAN_RATE ||--o{ PRICE_REVIEW
+COMMERCIAL_EXCEPTION |o--o{ PRICE_REVIEW
+USER |o--o{ PRICE_REVIEW
+USER ||--o{ MONTHLY_TARGET
+USER |o--o{ FINANCIAL_PERIOD
+CUSTOMER ||--o{ INVOICE
+SUBSCRIPTION |o--o{ INVOICE
+USER |o--o{ INVOICE
+USER |o--o{ INVOICE
+FINANCIAL_PERIOD ||--o{ INVOICE
+INVOICE ||--o{ INVOICE_LINE
+FINANCIAL_PERIOD ||--o{ PERIOD_OVERRIDE
+INVOICE ||--o{ PERIOD_OVERRIDE
+USER ||--o{ PERIOD_OVERRIDE
+USER |o--o{ PERIOD_OVERRIDE
+BANK_CONNECTION ||--o{ BANK_TRANSACTION
+BANK_TRANSACTION ||--o{ PAYMENT_ALLOCATION
+INVOICE ||--o{ PAYMENT_ALLOCATION
+USER |o--o{ PAYMENT_ALLOCATION
+BANK_TRANSACTION ||--o{ PAYMENT_REVIEW
+USER ||--o{ PAYMENT_REVIEW
+INVOICE ||--o{ COMMENT
+USER ||--o{ COMMENT
+COMMENT ||--o{ COMMENT_MENTION
+USER ||--o{ COMMENT_MENTION
+CUSTOMER ||--o{ CANCELLATION_REQUEST
+USER ||--o{ CANCELLATION_REQUEST
+USER |o--o{ CANCELLATION_REQUEST
+USER |o--o{ DOCUMENT
+CUSTOMER ||--o{ CUSTOMER_DOCUMENT
+DOCUMENT ||--o{ CUSTOMER_DOCUMENT
+INVOICE ||--o{ INVOICE_DOCUMENT
+DOCUMENT ||--o{ INVOICE_DOCUMENT
+FINANCIAL_PERIOD ||--o{ ACCOUNTING_EXPORT_PACKAGE
+USER ||--o{ ACCOUNTING_EXPORT_PACKAGE
+DOCUMENT |o--o{ ACCOUNTING_EXPORT_PACKAGE
+USER ||--o{ NOTIFICATION_RULE
+NOTIFICATION_TEMPLATE ||--o{ NOTIFICATION_RULE
+NOTIFICATION_RULE ||--o{ RULE_RECIPIENT
+USER |o--o{ RULE_RECIPIENT
+CONTACT |o--o{ RULE_RECIPIENT
+USER |o--o{ NOTIFICATION
+CONTACT |o--o{ NOTIFICATION
+INVOICE |o--o{ NOTIFICATION
+CUSTOMER |o--o{ NOTIFICATION
+COMMENT |o--o{ NOTIFICATION
+CANCELLATION_REQUEST |o--o{ NOTIFICATION
+NOTIFICATION_RULE |o--o{ NOTIFICATION
+NOTIFICATION_TEMPLATE ||--o{ NOTIFICATION
+NOTIFICATION ||--o{ NOTIFICATION_ATTEMPT
+USER ||--o{ BUSINESS_RULE
+USER |o--o{ AUDIT_EVENT
+CUSTOMER |o--o{ AUDIT_EVENT
+USER ||--o{ USER_BOOKMARK
+CUSTOMER |o--o{ USER_BOOKMARK
+INVOICE |o--o{ USER_BOOKMARK
+CONTACT |o--o{ USER_BOOKMARK
+USER ||--o{ USER_RECENT
+CUSTOMER |o--o{ USER_RECENT
+INVOICE |o--o{ USER_RECENT
+CONTACT |o--o{ USER_RECENT
+USER |o--o{ BACKGROUND_JOB
+BACKGROUND_JOB ||--o{ JOB_ITEM
+CONTACT ||--o{ CONTACT_CONSENT
+INVOICE |o--o{ INVOICE : corrects
+@enduml
+

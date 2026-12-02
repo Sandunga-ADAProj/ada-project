@@ -10,130 +10,144 @@ skinparam entity {
  BackgroundColor<<reference>> #EEF2F6
  BorderColor<<reference>> #94A3B8
 }
-title Invoicing and Documents
+title Invoices
 entity "INVOICE" as INVOICE {
-  *invoiceId : string <<PK>>
-  invoiceNumber : string <<UK>>
-  *customerId : string <<FK>>
-  subscriptionId : string <<FK>>
-  responsibleUserId : string <<FK>>
-  createdByUserId : string <<FK>>
-  *financialPeriodId : string <<FK>>
-  *type : InvoiceType
-  *status : InvoiceStatus
-  *createdAt : datetime
-  invoiceDate : date
-  issuedAt : datetime
-  dueDate : date
-  billingCycleStart : date
-  billingCycleEnd : date
-  *creationKey : string <<UK>>
-  issuanceKey : string <<UK>>
-  currency : char(3)
-  fiscalSnapshot : json
-  subtotal : decimal(19,4)
-  vatAmount : decimal(19,4)
-  total : decimal(19,4)
-  *version : int
+  {field} *invoiceId : UUID <<PK>>
+  {field} correctedInvoiceId : UUID <<FK>>
+  {field} correctionReason : TEXT
+  {field} invoiceNumber : VARCHAR(64) <<UK>>
+  {field} *customerId : UUID <<FK>>
+  {field} subscriptionId : UUID <<FK>>
+  {field} responsibleUserId : UUID <<FK>>
+  {field} createdByUserId : UUID <<FK>>
+  {field} *financialPeriodId : UUID <<FK>>
+  {field} *type : VARCHAR(32)
+  {field} *status : VARCHAR(32)
+  {field} *createdAt : TIMESTAMP WITH TIME ZONE
+  {field} invoiceDate : DATE
+  {field} issuedAt : TIMESTAMP WITH TIME ZONE
+  {field} dueDate : DATE
+  {field} billingCycleStart : DATE
+  {field} billingCycleEnd : DATE
+  {field} *creationKey : VARCHAR(128) <<UK>>
+  {field} issuanceKey : VARCHAR(128) <<UK>>
+  {field} currency : CHAR(3)
+  {field} fiscalSnapshot : JSONB
+  {field} subtotal : NUMERIC(19,4)
+  {field} vatAmount : NUMERIC(19,4)
+  {field} total : NUMERIC(19,4)
+  {field} *version : INTEGER
 }
 
 entity "INVOICE_LINE" as INVOICE_LINE {
-  *invoiceLineId : string <<PK>>
-  *invoiceId : string <<FK>>
-  *position : int
-  *description : string
-  *quantity : decimal(19,4)
-  *unitPrice : decimal(19,4)
-  *taxRate : decimal(9,6)
+  {field} *invoiceLineId : UUID <<PK>>
+  {field} *invoiceId : UUID <<FK>>
+  {field} *position : INTEGER
+  {field} *description : TEXT
+  {field} *quantity : NUMERIC(19,4)
+  {field} *unitPrice : NUMERIC(19,4)
+  {field} *taxRate : NUMERIC(9,6)
 }
 
 entity "FINANCIAL_PERIOD" as FINANCIAL_PERIOD {
-  *financialPeriodId : string <<PK>>
-  *startDate : date
-  *endDate : date
-  *locked : boolean
-  lockedByUserId : string <<FK>>
-  lockedAt : datetime
+  {field} *financialPeriodId : UUID <<PK>>
+  {field} *startDate : DATE
+  {field} *endDate : DATE
+  {field} *locked : BOOLEAN
+  {field} lockedByUserId : UUID <<FK>>
+  {field} lockedAt : TIMESTAMP WITH TIME ZONE
 }
 
 entity "INVOICE_SEQUENCE" as INVOICE_SEQUENCE {
-  *series : string <<PK>>
-  *year : int <<PK>>
-  *nextNumber : bigint
+  {field} *series : VARCHAR(16) <<PK>>
+  {field} *year : INTEGER <<PK>>
+  {field} *nextNumber : BIGINT
 }
 
 entity "PERIOD_OVERRIDE" as PERIOD_OVERRIDE {
-  *overrideId : string <<PK>>
-  *financialPeriodId : string <<FK>>
-  *invoiceId : string <<FK>>
-  *operation : OverrideOperation
-  *requestedByUserId : string <<FK>>
-  authorizedByUserId : string <<FK>>
-  *reason : string
-  *status : ApprovalStatus
-  *requestedAt : datetime
-  decidedAt : datetime
-  consumedAt : datetime
+  {field} *overrideId : UUID <<PK>>
+  {field} *financialPeriodId : UUID <<FK>>
+  {field} *invoiceId : UUID <<FK>>
+  {field} *operation : VARCHAR(32)
+  {field} *requestedByUserId : UUID <<FK>>
+  {field} authorizedByUserId : UUID <<FK>>
+  {field} *reason : TEXT
+  {field} *status : VARCHAR(32)
+  {field} *requestedAt : TIMESTAMP WITH TIME ZONE
+  {field} decidedAt : TIMESTAMP WITH TIME ZONE
+  {field} consumedAt : TIMESTAMP WITH TIME ZONE
 }
 
 entity "DOCUMENT" as DOCUMENT {
-  *documentId : string <<PK>>
-  *storageKey : string <<UK>>
-  *originalName : string
-  *mimeType : string
-  *sizeBytes : bigint
-  *sha256 : string
-  *createdAt : datetime
-  uploadedByUserId : string <<FK>>
-  *kind : string
-  *scanStatus : string
-  retainUntil : date
-  *immutable : boolean
+  {field} *documentId : UUID <<PK>>
+  {field} *storageKey : TEXT <<UK>>
+  {field} *originalName : VARCHAR(255)
+  {field} *mimeType : VARCHAR(127)
+  {field} *sizeBytes : BIGINT
+  {field} *sha256 : CHAR(64)
+  {field} *createdAt : TIMESTAMP WITH TIME ZONE
+  {field} uploadedByUserId : UUID <<FK>>
+  {field} *kind : VARCHAR(32)
+  {field} *scanStatus : VARCHAR(32)
+  {field} retainUntil : DATE
+  {field} *immutable : BOOLEAN
 }
 
 entity "CUSTOMER_DOCUMENT" as CUSTOMER_DOCUMENT {
-  *customerId : string <<PK, FK>>
-  *documentId : string <<PK, FK>>
+  {field} *customerId : UUID <<PK, FK>>
+  {field} *documentId : UUID <<PK, FK>>
 }
 
 entity "INVOICE_DOCUMENT" as INVOICE_DOCUMENT {
-  *invoiceId : string <<PK, FK>>
-  *documentId : string <<PK, FK>>
-  *purpose : string
+  {field} *invoiceId : UUID <<PK, FK>>
+  {field} *documentId : UUID <<PK, FK>>
+  {field} *purpose : VARCHAR(64)
 }
 
 entity "ACCOUNTING_EXPORT_PACKAGE" as ACCOUNTING_EXPORT_PACKAGE {
-  *exportId : string <<PK>>
-  *financialPeriodId : string <<FK>>
-  *requestedByUserId : string <<FK>>
-  documentId : string <<FK>>
-  *format : string
-  *filters : json
-  *version : int
-  *status : JobStatus
-  *requestedAt : datetime
-  generatedAt : datetime
-  *isOutdated : boolean
-  *sourceRevision : string
-  *isBulk : boolean
+  {field} *exportId : UUID <<PK>>
+  {field} *financialPeriodId : UUID <<FK>>
+  {field} *requestedByUserId : UUID <<FK>>
+  {field} documentId : UUID <<FK>>
+  {field} *format : VARCHAR(32)
+  {field} *filters : JSONB
+  {field} *version : INTEGER
+  {field} *status : VARCHAR(32)
+  {field} *requestedAt : TIMESTAMP WITH TIME ZONE
+  {field} generatedAt : TIMESTAMP WITH TIME ZONE
+  {field} *isOutdated : BOOLEAN
+  {field} *sourceRevision : VARCHAR(128)
+  {field} *isBulk : BOOLEAN
 }
-entity "CUSTOMER" as CUSTOMER <<reference>> {
-  *customerId : string <<PK>>
+entity "CUSTOMER\n[01-Customers]" as CUSTOMER <<reference>> {
+  {field} *customerId : UUID <<PK>>
 }
 
-entity "SUBSCRIPTION" as SUBSCRIPTION <<reference>> {
-  *subscriptionId : string <<PK>>
+entity "SUBSCRIPTION\n[02-Subscriptions]" as SUBSCRIPTION <<reference>> {
+  {field} *subscriptionId : UUID <<PK>>
 }
+
+entity "USER\n[05-Access]" as USER <<reference>> {
+  {field} *userId : UUID <<PK>>
+}
+USER |o--o{ FINANCIAL_PERIOD
+INVOICE |o--o{ INVOICE : corrects
 CUSTOMER ||--o{ INVOICE
 SUBSCRIPTION |o--o{ INVOICE
+USER |o--o{ INVOICE
+USER |o--o{ INVOICE
 FINANCIAL_PERIOD ||--o{ INVOICE
 INVOICE ||--o{ INVOICE_LINE
 FINANCIAL_PERIOD ||--o{ PERIOD_OVERRIDE
 INVOICE ||--o{ PERIOD_OVERRIDE
+USER ||--o{ PERIOD_OVERRIDE
+USER |o--o{ PERIOD_OVERRIDE
+USER |o--o{ DOCUMENT
 CUSTOMER ||--o{ CUSTOMER_DOCUMENT
 DOCUMENT ||--o{ CUSTOMER_DOCUMENT
 INVOICE ||--o{ INVOICE_DOCUMENT
 DOCUMENT ||--o{ INVOICE_DOCUMENT
 FINANCIAL_PERIOD ||--o{ ACCOUNTING_EXPORT_PACKAGE
+USER ||--o{ ACCOUNTING_EXPORT_PACKAGE
 DOCUMENT |o--o{ ACCOUNTING_EXPORT_PACKAGE
 @enduml

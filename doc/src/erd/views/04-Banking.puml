@@ -10,54 +10,60 @@ skinparam entity {
  BackgroundColor<<reference>> #EEF2F6
  BorderColor<<reference>> #94A3B8
 }
-title Banking and Reconciliation
+title Banking
 entity "BANK_CONNECTION" as BANK_CONNECTION {
-  *connectionId : string <<PK>>
-  *provider : string
-  *externalAccountId : string
-  *credentialSecretRef : string
-  checkpoint : string
-  lastSuccessfulSyncAt : datetime
-  *simulated : boolean
+  {field} *connectionId : UUID <<PK>>
+  {field} *provider : VARCHAR(64)
+  {field} *externalAccountId : VARCHAR(255)
+  {field} *credentialSecretRef : VARCHAR(255)
+  {field} checkpoint : VARCHAR(255)
+  {field} lastSuccessfulSyncAt : TIMESTAMP WITH TIME ZONE
+  {field} *simulated : BOOLEAN
 }
 
 entity "BANK_TRANSACTION" as BANK_TRANSACTION {
-  *bankTransactionId : string <<PK>>
-  *connectionId : string <<FK>>
-  *externalTransactionId : string
-  reference : string
-  *amount : decimal(19,4)
-  *currency : char(3)
-  *valueDate : date
-  metadata : json
-  *status : BankTransactionStatus
-  *version : int
+  {field} *bankTransactionId : UUID <<PK>>
+  {field} *connectionId : UUID <<FK>>
+  {field} *externalTransactionId : VARCHAR(255)
+  {field} reference : VARCHAR(255)
+  {field} *amount : NUMERIC(19,4)
+  {field} *currency : CHAR(3)
+  {field} *valueDate : DATE
+  {field} metadata : JSONB
+  {field} *status : VARCHAR(32)
+  {field} *version : INTEGER
 }
 
 entity "PAYMENT_ALLOCATION" as PAYMENT_ALLOCATION {
-  *allocationId : string <<PK>>
-  *bankTransactionId : string <<FK>>
-  *invoiceId : string <<FK>>
-  *amountAllocated : decimal(19,4)
-  *allocatedAt : datetime
-  allocatedByUserId : string <<FK>>
-  *origin : string
-  *idempotencyKey : string <<UK>>
+  {field} *allocationId : UUID <<PK>>
+  {field} *bankTransactionId : UUID <<FK>>
+  {field} *invoiceId : UUID <<FK>>
+  {field} *amountAllocated : NUMERIC(19,4)
+  {field} *allocatedAt : TIMESTAMP WITH TIME ZONE
+  {field} allocatedByUserId : UUID <<FK>>
+  {field} *origin : VARCHAR(32)
+  {field} *idempotencyKey : VARCHAR(128) <<UK>>
 }
 
 entity "PAYMENT_REVIEW" as PAYMENT_REVIEW {
-  *reviewId : string <<PK>>
-  *bankTransactionId : string <<FK>>
-  *reviewedByUserId : string <<FK>>
-  *decision : string
-  *reason : string
-  *reviewedAt : datetime
+  {field} *reviewId : UUID <<PK>>
+  {field} *bankTransactionId : UUID <<FK>>
+  {field} *reviewedByUserId : UUID <<FK>>
+  {field} *decision : VARCHAR(32)
+  {field} *reason : TEXT
+  {field} *reviewedAt : TIMESTAMP WITH TIME ZONE
 }
-entity "INVOICE" as INVOICE <<reference>> {
-  *invoiceId : string <<PK>>
+entity "INVOICE\n[03-Invoices]" as INVOICE <<reference>> {
+  {field} *invoiceId : UUID <<PK>>
+}
+
+entity "USER\n[05-Access]" as USER <<reference>> {
+  {field} *userId : UUID <<PK>>
 }
 BANK_CONNECTION ||--o{ BANK_TRANSACTION
 BANK_TRANSACTION ||--o{ PAYMENT_ALLOCATION
 INVOICE ||--o{ PAYMENT_ALLOCATION
+USER |o--o{ PAYMENT_ALLOCATION
 BANK_TRANSACTION ||--o{ PAYMENT_REVIEW
+USER ||--o{ PAYMENT_REVIEW
 @enduml

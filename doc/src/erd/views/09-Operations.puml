@@ -10,90 +10,99 @@ skinparam entity {
  BackgroundColor<<reference>> #EEF2F6
  BorderColor<<reference>> #94A3B8
 }
-title Configuration and Operations
+title Operations
 entity "BUSINESS_RULE" as BUSINESS_RULE {
-  *ruleId : string <<PK>>
-  *name : string
-  *version : int
-  *value : json
-  *valueType : string
-  *validFrom : datetime
-  validUntil : datetime
-  *changedByUserId : string <<FK>>
-  *changedAt : datetime
-  *enabled : boolean
+  {field} *ruleId : UUID <<PK>>
+  {field} *name : VARCHAR(200)
+  {field} *version : INTEGER
+  {field} *value : JSONB
+  {field} *valueType : VARCHAR(32)
+  {field} *validFrom : TIMESTAMP WITH TIME ZONE
+  {field} validUntil : TIMESTAMP WITH TIME ZONE
+  {field} *changedByUserId : UUID <<FK>>
+  {field} *changedAt : TIMESTAMP WITH TIME ZONE
+  {field} *enabled : BOOLEAN
 }
 
 entity "AUDIT_EVENT" as AUDIT_EVENT {
-  *auditId : string <<PK>>
-  actorUserId : string <<FK>>
-  *actorType : string
-  *entityType : string
-  *entityId : string
-  customerId : string <<FK>>
-  *action : string
-  *occurredAt : datetime
-  reason : text
-  changes : json
-  correlationId : string
+  {field} *auditId : UUID <<PK>>
+  {field} actorUserId : UUID <<FK>>
+  {field} *actorType : VARCHAR(32)
+  {field} *entityType : VARCHAR(64)
+  {field} *entityId : UUID
+  {field} customerId : UUID <<FK>>
+  {field} *action : VARCHAR(64)
+  {field} *occurredAt : TIMESTAMP WITH TIME ZONE
+  {field} reason : TEXT
+  {field} changes : JSONB
+  {field} correlationId : VARCHAR(128)
 }
 
 entity "USER_BOOKMARK" as USER_BOOKMARK {
-  *bookmarkId : string <<PK>>
-  *userId : string <<FK>>
-  customerId : string <<FK>>
-  invoiceId : string <<FK>>
-  contactId : string <<FK>>
-  *createdAt : datetime
+  {field} *bookmarkId : UUID <<PK>>
+  {field} *userId : UUID <<FK>>
+  {field} customerId : UUID <<FK>>
+  {field} invoiceId : UUID <<FK>>
+  {field} contactId : UUID <<FK>>
+  {field} *createdAt : TIMESTAMP WITH TIME ZONE
 }
 
 entity "USER_RECENT" as USER_RECENT {
-  *recentId : string <<PK>>
-  *userId : string <<FK>>
-  customerId : string <<FK>>
-  invoiceId : string <<FK>>
-  contactId : string <<FK>>
-  *lastViewedAt : datetime
+  {field} *recentId : UUID <<PK>>
+  {field} *userId : UUID <<FK>>
+  {field} customerId : UUID <<FK>>
+  {field} invoiceId : UUID <<FK>>
+  {field} contactId : UUID <<FK>>
+  {field} *lastViewedAt : TIMESTAMP WITH TIME ZONE
 }
 
 entity "BACKGROUND_JOB" as BACKGROUND_JOB {
-  *jobId : string <<PK>>
-  *type : string
-  requestedByUserId : string <<FK>>
-  *status : JobStatus
-  *createdAt : datetime
-  startedAt : datetime
-  finishedAt : datetime
-  *idempotencyKey : string <<UK>>
-  result : json
-  error : text
+  {field} *jobId : UUID <<PK>>
+  {field} *type : VARCHAR(32)
+  {field} requestedByUserId : UUID <<FK>>
+  {field} *status : VARCHAR(32)
+  {field} *createdAt : TIMESTAMP WITH TIME ZONE
+  {field} startedAt : TIMESTAMP WITH TIME ZONE
+  {field} finishedAt : TIMESTAMP WITH TIME ZONE
+  {field} *idempotencyKey : VARCHAR(128) <<UK>>
+  {field} result : JSONB
+  {field} error : TEXT
 }
 
 entity "JOB_ITEM" as JOB_ITEM {
-  *itemId : string <<PK>>
-  *jobId : string <<FK>>
-  *entityType : string
-  *entityId : string
-  *status : JobStatus
-  error : text
+  {field} *itemId : UUID <<PK>>
+  {field} *jobId : UUID <<FK>>
+  {field} *entityType : VARCHAR(64)
+  {field} *entityId : UUID
+  {field} *status : VARCHAR(32)
+  {field} error : TEXT
 }
-entity "CONTACT" as CONTACT <<reference>> {
-  *contactId : string <<PK>>
-}
-
-entity "CUSTOMER" as CUSTOMER <<reference>> {
-  *customerId : string <<PK>>
+entity "CONTACT\n[01-Customers]" as CONTACT <<reference>> {
+  {field} *contactId : UUID <<PK>>
 }
 
-entity "INVOICE" as INVOICE <<reference>> {
-  *invoiceId : string <<PK>>
+entity "CUSTOMER\n[01-Customers]" as CUSTOMER <<reference>> {
+  {field} *customerId : UUID <<PK>>
 }
+
+entity "INVOICE\n[03-Invoices]" as INVOICE <<reference>> {
+  {field} *invoiceId : UUID <<PK>>
+}
+
+entity "USER\n[05-Access]" as USER <<reference>> {
+  {field} *userId : UUID <<PK>>
+}
+USER ||--o{ BUSINESS_RULE
+USER |o--o{ AUDIT_EVENT
 CUSTOMER |o--o{ AUDIT_EVENT
+USER ||--o{ USER_BOOKMARK
 CUSTOMER |o--o{ USER_BOOKMARK
 INVOICE |o--o{ USER_BOOKMARK
 CONTACT |o-up-o{ USER_BOOKMARK
+USER ||--o{ USER_RECENT
 CUSTOMER |o--o{ USER_RECENT
 INVOICE |o--o{ USER_RECENT
 CONTACT |o--o{ USER_RECENT
+USER |o--o{ BACKGROUND_JOB
 BACKGROUND_JOB ||--o{ JOB_ITEM
 @enduml

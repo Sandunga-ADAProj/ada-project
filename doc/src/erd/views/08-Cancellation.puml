@@ -10,25 +10,31 @@ skinparam entity {
  BackgroundColor<<reference>> #EEF2F6
  BorderColor<<reference>> #94A3B8
 }
-title Account Cancellation
+title Cancellation
 entity "CANCELLATION_REQUEST" as CANCELLATION_REQUEST {
-  *requestId : string <<PK>>
-  *customerId : string <<FK>>
-  *requestedByUserId : string <<FK>>
-  processedByUserId : string <<FK>>
-  *requestedAt : datetime
-  *requestedEffectiveDate : date
-  effectiveDate : date
-  *reason : string
-  *balanceAtRequest : decimal(19,4)
-  *balanceCurrency : char(3)
-  *status : ApprovalStatus
-  processedAt : datetime
-  decisionReason : string
-  executedAt : datetime
+  {field} *requestId : UUID <<PK>>
+  {field} *customerId : UUID <<FK>>
+  {field} *requestedByUserId : UUID <<FK>>
+  {field} processedByUserId : UUID <<FK>>
+  {field} *requestedAt : TIMESTAMP WITH TIME ZONE
+  {field} *requestedEffectiveDate : DATE
+  {field} effectiveDate : DATE
+  {field} *reason : TEXT
+  {field} *balanceAtRequest : NUMERIC(19,4)
+  {field} *balanceCurrency : CHAR(3)
+  {field} *status : VARCHAR(32)
+  {field} processedAt : TIMESTAMP WITH TIME ZONE
+  {field} decisionReason : TEXT
+  {field} executedAt : TIMESTAMP WITH TIME ZONE
 }
-entity "CUSTOMER" as CUSTOMER <<reference>> {
-  *customerId : string <<PK>>
+entity "CUSTOMER\n[01-Customers]" as CUSTOMER <<reference>> {
+  {field} *customerId : UUID <<PK>>
+}
+
+entity "USER\n[05-Access]" as USER <<reference>> {
+  {field} *userId : UUID <<PK>>
 }
 CUSTOMER ||--o{ CANCELLATION_REQUEST
+USER ||--o{ CANCELLATION_REQUEST
+USER |o--o{ CANCELLATION_REQUEST
 @enduml

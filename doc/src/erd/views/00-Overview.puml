@@ -10,53 +10,54 @@ skinparam entity {
  BackgroundColor<<reference>> #EEF2F6
  BorderColor<<reference>> #94A3B8
 }
-title Domain Overview
+title Relationship Overview
 entity "USER" as USER {
-  *userId : string <<PK>>
+  {field} *userId : UUID <<PK>>
 }
 
 entity "CUSTOMER" as CUSTOMER {
-  *customerId : string <<PK>>
+  {field} *customerId : UUID <<PK>>
 }
 
 entity "CONTACT" as CONTACT {
-  *contactId : string <<PK>>
+  {field} *contactId : UUID <<PK>>
 }
 
 entity "BILLING_PLAN" as BILLING_PLAN {
-  *billingPlanId : string <<PK>>
+  {field} *billingPlanId : UUID <<PK>>
 }
 
 entity "SUBSCRIPTION" as SUBSCRIPTION {
-  *subscriptionId : string <<PK>>
+  {field} *subscriptionId : UUID <<PK>>
 }
 
 entity "INVOICE" as INVOICE {
-  *invoiceId : string <<PK>>
+  {field} *invoiceId : UUID <<PK>>
 }
 
 entity "INVOICE_LINE" as INVOICE_LINE {
-  *invoiceLineId : string <<PK>>
+  {field} *invoiceLineId : UUID <<PK>>
 }
 
 entity "FINANCIAL_PERIOD" as FINANCIAL_PERIOD {
-  *financialPeriodId : string <<PK>>
+  {field} *financialPeriodId : UUID <<PK>>
 }
 
 entity "BANK_TRANSACTION" as BANK_TRANSACTION {
-  *bankTransactionId : string <<PK>>
+  {field} *bankTransactionId : UUID <<PK>>
 }
 
 entity "PAYMENT_ALLOCATION" as PAYMENT_ALLOCATION {
-  *allocationId : string <<PK>>
+  {field} *allocationId : UUID <<PK>>
 }
 
 entity "CANCELLATION_REQUEST" as CANCELLATION_REQUEST {
-  *requestId : string <<PK>>
+  {field} *requestId : UUID <<PK>>
 }
 CUSTOMER ||--o{ CONTACT
 CUSTOMER ||--o{ SUBSCRIPTION
 BILLING_PLAN ||--o{ SUBSCRIPTION
+INVOICE |o--o{ INVOICE : corrects
 CUSTOMER ||--o{ INVOICE
 SUBSCRIPTION |o--o{ INVOICE
 FINANCIAL_PERIOD ||--o{ INVOICE
