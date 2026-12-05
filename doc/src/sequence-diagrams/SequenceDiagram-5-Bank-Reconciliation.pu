@@ -31,12 +31,18 @@ end box
 
 box "Application Layer" #EBF0F5
     participant Ctrl as "reconcileCtrl : ReconciliationController" <<control>>
+    participant NotificationObserver as "notificationObserver : InvoiceNotificationObserver"
+    participant CancellationObserver as "cancellationObserver : ReminderCancellationObserver"
+    participant AuditObserver as "auditObserver : InvoiceAuditObserver"
 end box
 
 box "Domain Layer" #FFFFFF
     participant Gateway as "bankingGateway : BankingPaymentGateway" <<interface>>
     participant Tx as "bankTx : BankTransaction"
     participant Invoice as "matchedInvoice : Invoice"
+    participant State as "currentState : InvoiceState" <<interface>>
+    participant Publisher as "eventPublisher : InvoiceEventPublisher"
+    participant Repository as "notificationRepository : NotificationRepository" <<interface>>
     participant Alloc as "paymentAlloc : PaymentAllocation"
     participant ManualAlloc as "manualPaymentAlloc : PaymentAllocation"
     participant Cust as "customerAccount : Customer"
@@ -117,6 +123,17 @@ else Transactions retrieved successfully
 
             else Valid payment
 
+            note over Ctrl, Invoice
+                Validate invoice state before allocation.
+
+                Payment allocation, transaction status
+                and invoice state changes are atomic.
+
+                If a state transition fails,
+                roll back the reconciliation.
+            end note
+
+
                 Ctrl -> Ctrl : allocatePayment(bankTx, matchedInvoice, bankTx.amount)
 
                 create Alloc
@@ -136,6 +153,13 @@ else Transactions retrieved successfully
 
                     Ctrl -> Invoice : changeStatus(PAID)
                     activate Invoice
+
+                    Invoice -> State : nextState(PAID)
+                    activate State
+                    State --> Invoice : paidState
+                    deactivate State
+
+                    Invoice -> Invoice : setState(paidState)
                     Invoice --> Ctrl : true
                     deactivate Invoice
 
@@ -146,17 +170,88 @@ else Transactions retrieved successfully
                         deactivate Cust
                     end
 
-                    ref over Ctrl, Invoice : DS-BASE: Invoice Paid Notification & Audit (FR-4.2.1)
+                Ctrl -> Ctrl : invoicePaidEvent = persistReconciliationAndEvent()
 
+                note over Ctrl, Publisher
+                    Payment allocation, transaction status,
+                    invoice state, customer standing and
+                    event persistence are atomic.
+
+                    Publish the event only after commit.
+                end note
+
+                Ctrl -> Publisher : publish(invoicePaidEvent)
+                activate Publisher
+
+                note over Ctrl, Publisher
+                    The persistence operation invokes record(event)
+                    within the same business transaction.
+
+                    Immediate publication uses the same atomic
+                    claim and completion protocol as retries
+                    in Sequence Diagram 10.
+
+                    Failed observer deliveries are recorded
+                    and retried independently.
+                end note
+
+                loop Each applicable observer with a successfully claimed delivery
+
+                    alt Observer is InvoiceNotificationObserver
+
+                        Publisher -> NotificationObserver : update(invoicePaidEvent)
+                        activate NotificationObserver
+
+                        ref over NotificationObserver : Notify administrators of invoice payment
+
+                        NotificationObserver --> Publisher : completed
+                        deactivate NotificationObserver
+
+                    else Observer is ReminderCancellationObserver
+
+                        Publisher -> CancellationObserver : update(invoicePaidEvent)
+                        activate CancellationObserver
+
+                        CancellationObserver -> Repository : cancelPendingReminders(invoicePaidEvent.invoiceNumber)
+                        activate Repository
+                        Repository --> CancellationObserver : completed
+                        deactivate Repository
+
+                        CancellationObserver --> Publisher : completed
+                        deactivate CancellationObserver
+
+                    else Observer is InvoiceAuditObserver
+
+                        Publisher -> AuditObserver : update(invoicePaidEvent)
+                        activate AuditObserver
+
+                        ref over AuditObserver : Record invoice payment audit
+
+                        AuditObserver --> Publisher : completed
+                        deactivate AuditObserver
+
+                    end
+
+                end
+
+                Publisher --> Ctrl : completed
+                deactivate Publisher
                 else Remaining invoice balance is greater than zero
 
                     Ctrl -> Invoice : changeStatus(PARTIALLY_RECONCILED)
                     activate Invoice
+
+                    Invoice -> State : nextState(PARTIALLY_RECONCILED)
+                    activate State
+                    State --> Invoice : partiallyReconciledState
+                    deactivate State
+
+                    Invoice -> Invoice : setState(partiallyReconciledState)
                     Invoice --> Ctrl : true
                     deactivate Invoice
 
+                    Ctrl -> Ctrl : persistReconciliation()
                     ref over Ctrl, Invoice : DS-BASE: Partial Payment Audit
-
                 end
             end
         end
@@ -181,6 +276,16 @@ Ctrl -> Ctrl : validateManualResolution(adminUser, bankTx, matchedInvoice)
 
 alt Transaction unmatched, administrator authorized and amount valid
 
+    note over Ctrl, Invoice
+        Validate invoice state before allocation.
+
+        Payment allocation, transaction status
+        and invoice state changes are atomic.
+
+        If a state transition fails,
+        roll back the reconciliation.
+    end note
+
     Ctrl -> Ctrl : allocatePayment(bankTx, matchedInvoice, bankTx.amount)
 
     create ManualAlloc
@@ -200,6 +305,13 @@ alt Transaction unmatched, administrator authorized and amount valid
 
         Ctrl -> Invoice : changeStatus(PAID)
         activate Invoice
+
+        Invoice -> State : nextState(PAID)
+        activate State
+        State --> Invoice : paidState
+        deactivate State
+
+        Invoice -> Invoice : setState(paidState)
         Invoice --> Ctrl : true
         deactivate Invoice
 
@@ -210,17 +322,88 @@ alt Transaction unmatched, administrator authorized and amount valid
             deactivate Cust
         end
 
-        ref over Ctrl, Invoice : DS-BASE: Invoice Paid Notification & Audit (FR-4.2.1)
+        Ctrl -> Ctrl : invoicePaidEvent = persistReconciliationAndEvent()
 
+        note over Ctrl, Publisher
+            Payment allocation, transaction status,
+            invoice state, customer standing and
+            event persistence are atomic.
+
+            Publish the event only after commit.
+        end note
+
+        Ctrl -> Publisher : publish(invoicePaidEvent)
+        activate Publisher
+
+        note over Ctrl, Publisher
+            The persistence operation invokes record(event)
+            within the same business transaction.
+
+            Immediate publication uses the same atomic
+            claim and completion protocol as retries
+            in Sequence Diagram 10.
+
+            Failed observer deliveries are recorded
+            and retried independently.
+        end note
+
+        loop Each applicable observer with a successfully claimed delivery
+
+            alt Observer is InvoiceNotificationObserver
+
+                Publisher -> NotificationObserver : update(invoicePaidEvent)
+                activate NotificationObserver
+
+                ref over NotificationObserver : Notify administrators of invoice payment
+
+                NotificationObserver --> Publisher : completed
+                deactivate NotificationObserver
+
+            else Observer is ReminderCancellationObserver
+
+                Publisher -> CancellationObserver : update(invoicePaidEvent)
+                activate CancellationObserver
+
+                CancellationObserver -> Repository : cancelPendingReminders(invoicePaidEvent.invoiceNumber)
+                activate Repository
+                Repository --> CancellationObserver : completed
+                deactivate Repository
+
+                CancellationObserver --> Publisher : completed
+                deactivate CancellationObserver
+
+            else Observer is InvoiceAuditObserver
+
+                Publisher -> AuditObserver : update(invoicePaidEvent)
+                activate AuditObserver
+
+                ref over AuditObserver : Record invoice payment audit
+
+                AuditObserver --> Publisher : completed
+                deactivate AuditObserver
+
+            end
+
+        end
+
+        Publisher --> Ctrl : completed
+        deactivate Publisher
     else Remaining invoice balance is greater than zero
 
-        Ctrl -> Invoice : changeStatus(PARTIALLY_RECONCILED)
+      Ctrl -> Invoice : changeStatus(PARTIALLY_RECONCILED)
         activate Invoice
+
+        Invoice -> State : nextState(PARTIALLY_RECONCILED)
+        activate State
+        State --> Invoice : partiallyReconciledState
+        deactivate State
+
+        Invoice -> Invoice : setState(partiallyReconciledState)
         Invoice --> Ctrl : true
         deactivate Invoice
 
+        Ctrl -> Ctrl : persistReconciliation()
         ref over Ctrl, Invoice : DS-BASE: Partial Payment Audit
-
     end
 
     Ctrl --> View : Resolution successful

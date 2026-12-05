@@ -87,6 +87,7 @@ package "com.invoicingsystem.application" {
         + overridePeriodForInvoice(invoiceNumber: String, reason: String): boolean
         + generateAccountingExport(period: FinancialPeriod): AccountingExportPackage
         + reviewAnnualPricing(period: Year): List<PriceReview>
+        - eventPublisher: InvoiceEventPublisher
     }
 
     class ReconciliationController <<control>> {
@@ -95,6 +96,7 @@ package "com.invoicingsystem.application" {
         + runAutomatedReconciliation(): void
         + resolveUnmatchedTransaction(txId: String, invoiceNumber: String): boolean
         + allocatePayment(tx: BankTransaction, invoice: Invoice, amount: BigDecimal): PaymentAllocation
+        - eventPublisher: InvoiceEventPublisher
     }
 
     class AccessAndConfigController <<control>> {
@@ -111,6 +113,20 @@ package "com.invoicingsystem.application" {
 
     class AuditTrailService <<service>> {
         + logOperation(actor: User, action: String, targetEntity: String, details: String): void
+    }
+    class InvoiceNotificationObserver {
+        - notificationGateway: NotificationGateway
+        + update(event: InvoiceEvent): void
+    }
+
+  class ReminderCancellationObserver {
+    - notificationRepository: NotificationRepository
+    + update(event: InvoiceEvent): void
+    }
+
+    class InvoiceAuditObserver {
+        - auditService: AuditTrailService
+        + update(event: InvoiceEvent): void
     }
 }
 
@@ -219,6 +235,7 @@ package "com.invoicingsystem.domain" {
         + hasCompleteTaxInfo(): boolean
         + getOutstandingBalance(): BigDecimal
         + updateStanding(standing: AccountStanding): void
+        + getStanding(): AccountStanding
     }
 
     class Contact {
@@ -272,24 +289,85 @@ package "com.invoicingsystem.domain" {
     }
 
     ' --- Invoicing & Finance ---
-    class Invoice {
-        - invoiceNumber: String
-        - type: InvoiceType
-        - status: InvoiceStatus
-        - issueDate: LocalDate
-        - dueDate: LocalDate
-        - subtotal: BigDecimal
-        - vatAmount: BigDecimal
-        - total: BigDecimal
-        + calculateTotals(): void
-        + changeStatus(newStatus: InvoiceStatus): boolean
-        + getOutstandingBalance(): BigDecimal
-        + isEditable(): boolean
-        + isReminderEligible(): boolean
-        + addLine(line: InvoiceLine): void
-        + addComment(comment: Comment): void
+  class Invoice {
+    - invoiceNumber: String
+    - type: InvoiceType
+    - /status: InvoiceStatus
+    - state: InvoiceState
+    - issueDate: LocalDate
+    - dueDate: LocalDate
+    - subtotal: BigDecimal
+    - vatAmount: BigDecimal
+    - total: BigDecimal
+    + calculateTotals(): void
+    + getStatus(): InvoiceStatus
+    + changeStatus(newStatus: InvoiceStatus): boolean
+    - setState(state: InvoiceState): void
+    + getOutstandingBalance(): BigDecimal
+    + isEditable(): boolean
+    + isReminderEligible(): boolean
+    + addLine(line: InvoiceLine): void
+    + addComment(comment: Comment): void
+    - validateOutstandingBalance(): boolean
     }
 
+    ' --- State Design Pattern ---
+
+    interface InvoiceState <<interface>> {
+        + getStatus(): InvoiceStatus
+        + nextState(newStatus: InvoiceStatus): InvoiceState
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
+    }
+
+    class DraftState {
+        + getStatus(): InvoiceStatus
+        + nextState(newStatus: InvoiceStatus): InvoiceState
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
+    }
+
+    class ReadyState {
+        + getStatus(): InvoiceStatus
+        + nextState(newStatus: InvoiceStatus): InvoiceState
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
+    }
+
+    class IssuedState {
+        + getStatus(): InvoiceStatus
+        + nextState(newStatus: InvoiceStatus): InvoiceState
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
+    }
+
+    class SentState {
+        + getStatus(): InvoiceStatus
+        + nextState(newStatus: InvoiceStatus): InvoiceState
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
+    }
+
+    class OverdueState {
+        + getStatus(): InvoiceStatus
+        + nextState(newStatus: InvoiceStatus): InvoiceState
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
+    }
+
+    class PaidState {
+        + getStatus(): InvoiceStatus
+        + nextState(newStatus: InvoiceStatus): InvoiceState
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
+    }
+
+    class PartiallyReconciledState {
+        + getStatus(): InvoiceStatus
+        + nextState(newStatus: InvoiceStatus): InvoiceState
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
+    }
     class InvoiceLine {
         - description: String
         - quantity: int
@@ -357,12 +435,40 @@ package "com.invoicingsystem.domain" {
         - status: String
     }
 
-    class NotificationRule {
-        - ruleId: String
-        - triggerType: String
-        - delayDays: int
-        - overdueIntervalDays: int
-        - enabled: boolean
+   class NotificationRule {
+    - ruleId: String
+    - triggerType: String
+    - delayDays: int
+    - overdueIntervalDays: int
+    - enabled: boolean
+    - condition: NotificationCondition
+    + setCondition(condition: NotificationCondition): void
+    + evaluate(context: NotificationEvaluationContext): boolean
+    }
+    interface NotificationCondition <<interface>> {
+    + evaluate(context: NotificationEvaluationContext): boolean
+    }
+
+    class OverdueCondition {
+        - days: int
+        + evaluate(context: NotificationEvaluationContext): boolean
+    }
+
+  class OutstandingBalanceCondition {
+    - threshold: BigDecimal
+    - thresholdCurrency: String
+    + evaluate(context: NotificationEvaluationContext): boolean
+    }
+
+    class AccountStandingCondition {
+        - standing: AccountStanding
+        + evaluate(context: NotificationEvaluationContext): boolean
+    }
+
+    class NotificationEvaluationContext <<value object>> {
+        - customer: Customer
+        - invoice: Invoice
+        - evaluationDate: LocalDate
     }
 
     class BusinessRule {
@@ -378,6 +484,53 @@ package "com.invoicingsystem.domain" {
         - entityId: String
         - action: String
         - timestamp: LocalDateTime
+    }
+    ' --- Observer Design Pattern ---
+
+    enum InvoiceEventType {
+        INVOICE_ISSUED
+        INVOICE_PAID
+    }
+    enum EventDeliveryStatus {
+    PENDING
+    PROCESSING
+    COMPLETED
+    FAILED
+    }
+
+    class InvoiceEventDelivery {
+        - eventId: String
+        - observerType: String
+        - status: EventDeliveryStatus
+        - attemptCount: int
+        - nextRetryAt: LocalDateTime
+        - leaseUntil: LocalDateTime
+        - completedAt: LocalDateTime
+        - lastError: String
+    }
+
+    class InvoiceEvent <<value object>> {
+        - eventId: String
+        - type: InvoiceEventType
+        - invoiceId: String
+        - invoiceNumber: String
+        - occurredAt: LocalDateTime
+        - actorUserId: String
+    }
+
+    interface InvoiceEventObserver <<interface>> {
+        + update(event: InvoiceEvent): void
+    }
+
+    class InvoiceEventPublisher {
+    - observers: List<InvoiceEventObserver>
+    - eventRepository: InvoiceEventRepository
+    + subscribe(observer: InvoiceEventObserver): void
+    + unsubscribe(observer: InvoiceEventObserver): void
+    + record(event: InvoiceEvent): void
+    + publish(event: InvoiceEvent): void
+    + retryPendingDeliveries(now: LocalDateTime): void
+    - dispatchDelivery(delivery: InvoiceEventDelivery): void
     }
 
     ' --- Domain Interfaces (Outbound Ports) ---
@@ -397,6 +550,17 @@ package "com.invoicingsystem.domain" {
     interface FileStorageGateway <<interface>> {
         + storeFile(name: String, content: byte[]): String
         + getFile(storageKey: String): byte[]
+    }
+    interface NotificationRepository <<interface>> {
+    + cancelPendingReminders(invoiceNumber: String): void
+    }
+    interface InvoiceEventRepository <<interface>> {
+    + saveWithDeliveries(event: InvoiceEvent, deliveries: List<InvoiceEventDelivery>): void
+    + findPendingDeliveries(now: LocalDateTime): List<InvoiceEventDelivery>
+    + claimDelivery(eventId: String, observerType: String, leaseUntil: LocalDateTime): int
+    + markCompleted(eventId: String, observerType: String, claimAttempt: int): void
+    + markFailed(eventId: String, observerType: String, claimAttempt: int, retryAt: LocalDateTime, error: String): void
+    + findEvent(eventId: String): InvoiceEvent
     }
 }
 
@@ -420,6 +584,17 @@ package "com.invoicingsystem.infrastructure" {
     class SecureCloudFileStorageAdapter {
         + storeFile(name: String, content: byte[]): String
         + getFile(storageKey: String): byte[]
+    }
+    class DatabaseNotificationRepository {
+    + cancelPendingReminders(invoiceNumber: String): void
+    }
+    class DatabaseInvoiceEventRepository {
+    + saveWithDeliveries(event: InvoiceEvent, deliveries: List<InvoiceEventDelivery>): void
+    + findPendingDeliveries(now: LocalDateTime): List<InvoiceEventDelivery>
+    + claimDelivery(eventId: String, observerType: String, leaseUntil: LocalDateTime): int
+    + markCompleted(eventId: String, observerType: String, claimAttempt: int): void
+    + markFailed(eventId: String, observerType: String, claimAttempt: int, retryAt: LocalDateTime, error: String): void
+    + findEvent(eventId: String): InvoiceEvent
     }
 }
 
@@ -500,4 +675,134 @@ NotificationGateway <|.. SmtpNotificationAdapter
 BusinessCalendarService <|.. RegionalCalendarAdapter
 FileStorageGateway <|.. SecureCloudFileStorageAdapter
 
+' BEHAVIORAL DESIGN PATTERN: STRATEGY
+
+NotificationRule "1" o-- "0..1" NotificationCondition : condition
+
+NotificationCondition <|.. OverdueCondition
+NotificationCondition <|.. OutstandingBalanceCondition
+NotificationCondition <|.. AccountStandingCondition
+
+NotificationCondition ..> NotificationEvaluationContext
+
+NotificationEvaluationContext --> "1" Customer
+NotificationEvaluationContext --> "0..1" Invoice
+
+AccountStandingCondition ..> AccountStanding
+
+note right of NotificationRule
+    Custom notification rules must have
+    exactly one NotificationCondition.
+
+    Mandatory notification rules remain
+    independent of custom conditions.
+
+    triggerType must match the
+    configured condition.
+end note
+
+' ==========================================================
+' BEHAVIORAL DESIGN PATTERN: STATE
+' ==========================================================
+
+Invoice "1" *-- "1" InvoiceState : currentState
+
+InvoiceState <|.. DraftState
+InvoiceState <|.. ReadyState
+InvoiceState <|.. IssuedState
+InvoiceState <|.. SentState
+InvoiceState <|.. OverdueState
+InvoiceState <|.. PaidState
+InvoiceState <|.. PartiallyReconciledState
+
+InvoiceState ..> InvoiceStatus
+
+note right of InvoiceState
+    Permitted state transitions:
+
+    DRAFT -> READY
+    READY -> ISSUED
+    ISSUED -> SENT
+    SENT -> OVERDUE, PAID, PARTIALLY_RECONCILED
+    OVERDUE -> PAID, PARTIALLY_RECONCILED
+    PARTIALLY_RECONCILED -> PAID,
+        PARTIALLY_RECONCILED
+    PAID -> None
+
+    Failed delivery preserves ISSUED.
+
+    Invalid transitions return no next state.
+
+    Financial period, payment and
+    customer eligibility constraints
+    must also be validated.
+end note
+' ==========================================================
+' BEHAVIORAL DESIGN PATTERN: OBSERVER
+' ==========================================================
+
+InvoiceEventPublisher "0..*" o-- "0..*" InvoiceEventObserver : observers
+
+InvoiceEventObserver <|.. InvoiceNotificationObserver
+InvoiceEventObserver <|.. ReminderCancellationObserver
+InvoiceEventObserver <|.. InvoiceAuditObserver
+
+InvoiceEventPublisher ..> InvoiceEvent
+InvoiceEventObserver ..> InvoiceEvent
+InvoiceEvent ..> InvoiceEventType
+
+InvoicingAndBillingController --> InvoiceEventPublisher
+ReconciliationController --> InvoiceEventPublisher
+
+InvoiceNotificationObserver --> NotificationGateway
+InvoiceAuditObserver --> AuditTrailService
+
+note right of InvoiceEventPublisher
+    Observers are registered at system startup
+    using stable, unique observer identifiers.
+
+    INVOICE_ISSUED:
+      InvoiceNotificationObserver
+      InvoiceAuditObserver
+
+    INVOICE_PAID:
+      InvoiceNotificationObserver
+      ReminderCancellationObserver
+      InvoiceAuditObserver
+
+    Events and applicable delivery records
+    are persisted before transaction commit.
+
+    Observer execution occurs after commit.
+
+    Pending and failed deliveries are retried.
+    Expired processing leases are recoverable.
+
+    Observer failures are isolated and must
+    not undo committed financial operations.
+
+    Observer processing must be idempotent.
+end note
+ReminderCancellationObserver --> NotificationRepository
+
+NotificationRepository <|.. DatabaseNotificationRepository
+note right of ReminderCancellationObserver
+    Reacts only to INVOICE_PAID.
+
+    Cancels pending reminders associated
+    with the paid invoice.
+
+    Previously sent notifications
+    remain in the notification history.
+end note
+InvoiceEvent "1" *-- "1..*" InvoiceEventDelivery : deliveries
+
+InvoiceEventDelivery ..> EventDeliveryStatus
+
+InvoiceEventRepository <|.. DatabaseInvoiceEventRepository
+
+InvoiceEventRepository ..> InvoiceEvent
+InvoiceEventRepository ..> InvoiceEventDelivery
+
+InvoiceEventPublisher --> InvoiceEventRepository
 @enduml

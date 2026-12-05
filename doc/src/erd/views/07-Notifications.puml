@@ -26,8 +26,10 @@ entity "NOTIFICATION_RULE" as NOTIFICATION_RULE {
   *templateId : string <<FK>>
   *triggerType : string
   delayDays : int
+  overdueDays : int
   thresholdAmount : decimal(19,4)
   thresholdCurrency : char(3)
+  targetAccountStanding : AccountStanding
   *frequencyDays : int
   *recipientPolicy : string
   *enabled : boolean
@@ -70,6 +72,24 @@ entity "NOTIFICATION_ATTEMPT" as NOTIFICATION_ATTEMPT {
   providerMessageId : string
   error : text
 }
+entity "INVOICE_EVENT" as INVOICE_EVENT {
+  *eventId : string <<PK>>
+  *invoiceId : string <<FK>>
+  *eventType : InvoiceEventType
+  *occurredAt : datetime
+  actorUserId : string <<FK>>
+}
+
+entity "INVOICE_EVENT_DELIVERY" as INVOICE_EVENT_DELIVERY {
+  *eventId : string <<PK, FK>>
+  *observerType : string <<PK>>
+  *status : string
+  *attemptCount : int
+  nextRetryAt : datetime
+  leaseUntil : datetime
+  completedAt : datetime
+  lastError : text
+}
 
 entity "COMMENT" as COMMENT {
   *commentId : string <<PK>>
@@ -98,6 +118,9 @@ entity "CUSTOMER" as CUSTOMER <<reference>> {
 entity "INVOICE" as INVOICE <<reference>> {
   *invoiceId : string <<PK>>
 }
+entity "USER" as USER <<reference>> {
+  *userId : string <<PK>>
+}
 INVOICE ||--o{ COMMENT
 COMMENT ||--o{ COMMENT_MENTION
 NOTIFICATION_TEMPLATE ||--o{ NOTIFICATION_RULE
@@ -111,4 +134,37 @@ CANCELLATION_REQUEST |o--o{ NOTIFICATION
 NOTIFICATION_RULE |o--o{ NOTIFICATION
 NOTIFICATION_TEMPLATE ||--o{ NOTIFICATION
 NOTIFICATION ||--o{ NOTIFICATION_ATTEMPT
+INVOICE ||--o{ INVOICE_EVENT
+INVOICE_EVENT ||--|{ INVOICE_EVENT_DELIVERY
+USER |o--o{ INVOICE_EVENT
+
+note right of NOTIFICATION_RULE
+  Custom notification strategies:
+
+  OVERDUE:
+    overdueDays is required.
+
+  OUTSTANDING_BALANCE:
+    thresholdAmount and thresholdCurrency
+    are required.
+
+  ACCOUNT_STANDING:
+    targetAccountStanding is required.
+
+  Condition-specific parameters must
+  match the configured triggerType.
+end note
+note right of INVOICE_EVENT_DELIVERY
+  Invoice events and their delivery records
+  are persisted in the business transaction.
+
+  Observers execute after commit.
+
+  Failed deliveries are retried independently.
+
+  Observer processing must be idempotent.
+
+  Delivery statuses:
+  PENDING, PROCESSING, COMPLETED, FAILED.
+end note
 @enduml

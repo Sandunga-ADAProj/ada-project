@@ -1,0 +1,158 @@
+@startuml
+skinparam boxPadding 10
+skinparam participant {
+    BackgroundColor #FFFFFF
+    BorderColor #2B3E6A
+    FontColor #000000
+}
+skinparam arrow {
+    Color #2B3E6A
+}
+skinparam note {
+    BackgroundColor #FDE2B8
+    BorderColor #2B3E6A
+    FontColor #000000
+    FontName monospace
+}
+
+title Sequence Diagram 10 - Observer Event Delivery & Retry
+
+actor "eventScheduler : SystemDaemon" as Scheduler
+
+box "Application Layer" #EBF0F5
+    participant "registeredObserver : InvoiceEventObserver" as Observer <<interface>>
+end box
+
+box "Domain Layer" #FFFFFF
+    participant "eventPublisher : InvoiceEventPublisher" as Publisher
+    participant "eventRepository : InvoiceEventRepository" as Repository <<interface>>
+end box
+
+box "Infrastructure Layer" #F5F7FA
+    participant "databaseRepository : DatabaseInvoiceEventRepository" as Database <<infrastructure>>
+end box
+
+autonumber "<b>[00]</b>"
+
+== Step 1: Recover Pending Event Deliveries ==
+
+Scheduler -> Publisher : retryPendingDeliveries(now)
+activate Publisher
+
+Publisher -> Repository : findPendingDeliveries(now)
+activate Repository
+
+Repository -> Database : findPendingDeliveries(now)
+activate Database
+
+note over Database
+    Select pending deliveries,
+    failed deliveries due for retry,
+    and expired processing leases.
+end note
+
+Database --> Repository : deliveries
+deactivate Database
+
+Repository --> Publisher : deliveries
+deactivate Repository
+
+== Step 2: Atomic Delivery Claim ==
+
+loop For each eligible delivery
+
+    Publisher -> Publisher : dispatchDelivery(delivery)
+
+    Publisher -> Repository : claimDelivery(eventId, observerType, leaseUntil)
+    activate Repository
+
+    Repository -> Database : claimDelivery(eventId, observerType, leaseUntil)
+    activate Database
+
+    note over Database
+        Claim atomically and increment attemptCount.
+        Return the new attempt number,
+        or zero if the claim is denied.
+    end note
+
+    Database --> Repository : claimAttempt
+    deactivate Database
+
+    Repository --> Publisher : claimAttempt
+    deactivate Repository
+
+    alt claimAttempt > 0
+
+        Publisher -> Repository : findEvent(eventId)
+        Repository -> Database : findEvent(eventId)
+        Database --> Repository : event
+        Repository --> Publisher : event
+
+        Publisher -> Publisher : resolveRegisteredObserver(observerType)
+
+        == Step 3: Observer Execution ==
+
+        Publisher -> Observer : update(event)
+        activate Observer
+
+        note over Observer
+            Execute the concrete observer.
+
+            Processing must be idempotent
+            using the event identifier.
+        end note
+
+        alt Observer processing successful
+
+            Observer --> Publisher : completed
+
+            Publisher -> Repository : markCompleted(eventId, observerType, claimAttempt)
+            Repository -> Database : markCompleted(eventId, observerType, claimAttempt)
+            Database --> Repository : completed
+            Repository --> Publisher : completed
+
+        else Observer processing failed
+
+            Observer --> Publisher : processingError
+
+            Publisher -> Publisher : calculateRetryDate()
+
+            Publisher -> Repository : markFailed(eventId, observerType, claimAttempt, retryAt, error)
+            Repository -> Database : markFailed(eventId, observerType, claimAttempt, retryAt, error)
+            Database --> Repository : completed
+            Repository --> Publisher : completed
+
+            note over Publisher
+                Retry this delivery independently.
+
+                Do not roll back the committed
+                invoice or payment operation.
+            end note
+
+        end
+
+        deactivate Observer
+
+        note over Repository, Database
+            Completion and failure updates
+            must match the current attemptCount.
+
+            Stale workers cannot overwrite
+            newer delivery attempts.
+        end note
+
+    else Claim denied
+
+        note over Publisher
+            Delivery already completed
+            or claimed by another worker.
+        end note
+
+    end
+
+end
+
+Publisher --> Scheduler : completed
+deactivate Publisher
+
+@enduml
