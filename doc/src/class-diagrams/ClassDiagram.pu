@@ -699,6 +699,15 @@ note right of NotificationRule
 
     triggerType must match the
     configured condition.
+    
+    Example: Strategy delegation
+
+    public boolean evaluate(
+        NotificationEvaluationContext context) {
+        return enabled
+            && condition != null
+            && condition.evaluate(context);
+    }
 end note
 
 ' ==========================================================
@@ -736,6 +745,22 @@ note right of InvoiceState
     Financial period, payment and
     customer eligibility constraints
     must also be validated.
+
+    Example: Invoice.changeStatus()
+
+    public boolean changeStatus(
+        InvoiceStatus newStatus) {
+
+        InvoiceState next =
+            state.nextState(newStatus);
+
+        if (next == null) {
+            return false;
+        }
+
+        setState(next);
+        return true;
+    }
 end note
 ' ==========================================================
 ' BEHAVIORAL DESIGN PATTERN: OBSERVER
@@ -782,6 +807,19 @@ note right of InvoiceEventPublisher
     not undo committed financial operations.
 
     Observer processing must be idempotent.
+
+    Example: Polymorphic observer dispatch
+
+    Within dispatchDelivery(), after an atomic
+    claim and registered observer resolution:
+
+    observer.update(event);
+
+    eventRepository.markCompleted(
+        eventId, observerType, claimAttempt);
+
+    On failure, record the failed attempt
+    and schedule its retry (see Sequence 10).
 end note
 ReminderCancellationObserver --> NotificationRepository
 
