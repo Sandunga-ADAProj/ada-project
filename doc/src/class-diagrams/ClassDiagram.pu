@@ -3,8 +3,8 @@ scale max 4096x4096
 hide circle
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
-skinparam nodesep 38
-skinparam ranksep 40
+skinparam nodesep 28
+skinparam ranksep 32
 
 ' --- Styling ---
 skinparam class {
@@ -380,8 +380,8 @@ NotificationDecorator <|-- SmsNotificationDecorator
 NotificationDecorator <|-- PortalAlertNotificationDecorator
 NotificationDecorator <|-- AuditLoggingNotificationDecorator
 
-' Pattern code notes
-note bottom of BankingApiAdapter
+' Pattern code notes (placed at the very bottom to avoid widening the canvas)
+note bottom of StripeApiClient
   **Adapter:**
   public List<BankTransaction> fetchTransactionsSince(LocalDateTime cp) {
       List<ChargeDTO> charges = stripeClient.listCharges(toEpoch(cp));
@@ -389,7 +389,7 @@ note bottom of BankingApiAdapter
   }
 end note
 
-note bottom of NotificationDecorator
+note bottom of PortalAlertNotificationDecorator
   **Decorator (configurable channel stack):**
   NotificationGateway notifier = new SmtpNotificationAdapter(smtpClient);
   if (smsEnabled) notifier = new SmsNotificationDecorator(notifier);
@@ -398,14 +398,18 @@ note bottom of NotificationDecorator
   notifier.sendNotification(email, subject, body);
 end note
 
-' Layout: keep infrastructure below domain (4 stacked layers) and expand domain rightward
+' Layout: keep layers vertically stacked and align adapters above their external clients
 Subscription -[hidden]right-> User
 InvoiceLine -[hidden]-> RegionalCalendarAdapter
 Notification -[hidden]-> SmtpNotificationAdapter
 PaymentAllocation -[hidden]-> BankingApiAdapter
-SmtpNotificationAdapter -[hidden]right-> NotificationDecorator
-RegionalCalendarAdapter -[hidden]down-> HolidayCalendarLib
-SmtpNotificationAdapter -[hidden]down-> SmtpMailClient
-BankingApiAdapter -[hidden]down-> StripeApiClient
+NotificationDecorator -[hidden]right-> SmtpNotificationAdapter
+SmtpNotificationAdapter -[hidden]right-> RegionalCalendarAdapter
+RegionalCalendarAdapter -[hidden]right-> BankingApiAdapter
+AuditLoggingNotificationDecorator -[hidden]down-> SmtpMailClient
+AuditLoggingNotificationDecorator -[hidden]down-> HolidayCalendarLib
+AuditLoggingNotificationDecorator -[hidden]down-> StripeApiClient
+SmtpMailClient -[hidden]right-> HolidayCalendarLib
+HolidayCalendarLib -[hidden]right-> StripeApiClient
 
 @enduml
