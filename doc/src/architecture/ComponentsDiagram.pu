@@ -107,7 +107,7 @@ rectangle "Domain Layer" as DOM {
 ' -----------------------------------------
 rectangle "Infrastructure Layer" as INFRA {
     component "BankingApiAdapter" as BankingAdapter
-    component "NotificationServiceAdapter" as NotifAdapter
+    component "SmtpNotificationAdapter" as NotifAdapter
     component "RegionalCalendarAdapter" as CalendarAdapter
     component "PersistenceAdapter" as PersistenceAdapter
     database "Database" as DB

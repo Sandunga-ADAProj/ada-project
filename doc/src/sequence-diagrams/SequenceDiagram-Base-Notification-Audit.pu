@@ -27,7 +27,7 @@ title Sequence Diagram - Base Transversal: Notification Dispatch & Audit Trail (
 ' ApplicationController and DomainEntity are generic placeholders,
 ' not concrete classes from the Class Diagram.
 ' ChangeHistoryRecord represents a persistent audit record.
-' NotificationGateway is implemented by NotificationServiceAdapter.
+' NotificationGateway is implemented by SmtpNotificationAdapter.
 
 box "Application Layer" #EBF0F5
     ' <<abstract>> — stands for any concrete ApplicationController (see ComponentsDiagram)
@@ -39,15 +39,15 @@ box "Domain Layer" #FFFFFF
     participant Entity as "domainEntity : DomainEntity"
     ' ChangeHistoryRecord: cross-cutting audit value object (see ComponentsDiagram note)
     participant Log as "auditRecord : ChangeHistoryRecord"
-    ' NotificationGateway: domain port implemented by NotificationServiceAdapter (ComponentsDiagram)
+    ' NotificationGateway: domain port implemented by SmtpNotificationAdapter (ComponentsDiagram)
     participant Notifier as "notificationGateway : NotificationGateway" <<interface>>
     ' Notification: dispatch record created before synchronous send
     participant Notif as "notification : Notification"
 end box
 
 box "Infrastructure Layer" #F5F7FA
-    ' NotificationServiceAdapter implements NotificationGateway port (ComponentsDiagram)
-    participant Adapter as "notificationAdapter : NotificationServiceAdapter" <<infrastructure>>
+    ' SmtpNotificationAdapter implements NotificationGateway port (ComponentsDiagram)
+    participant Adapter as "notificationAdapter : SmtpNotificationAdapter" <<infrastructure>>
 end box
 
 ' --- SEQUENCE FLOW ---

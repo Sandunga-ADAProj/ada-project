@@ -253,20 +253,58 @@ package "com.invoicingsystem.domain" {
 }
 
 ' ==========================================================
-' 4) INFRASTRUCTURE LAYER (ADAPTERS)
+' 4) INFRASTRUCTURE LAYER (ADAPTERS & DECORATORS)
 ' ==========================================================
 package "com.invoicingsystem.infrastructure" {
     class BankingApiAdapter {
+        - stripeClient: StripeApiClient
         + fetchTransactionsSince(checkpoint: LocalDateTime): List<BankTransaction>
     }
 
     class SmtpNotificationAdapter {
+        - smtpClient: SmtpMailClient
         + sendNotification(email: String, subject: String, body: String): boolean
     }
 
     class RegionalCalendarAdapter {
+        - holidayLib: HolidayCalendarLib
         + isWorkingDay(date: LocalDate, country: String): boolean
         + getNextWorkingDay(date: LocalDate, country: String): LocalDate
+    }
+
+    abstract class NotificationDecorator {
+        # wrappee: NotificationGateway
+        + NotificationDecorator(wrappee: NotificationGateway)
+        + sendNotification(email: String, subject: String, body: String): boolean
+    }
+
+    class SmsNotificationDecorator {
+        + SmsNotificationDecorator(wrappee: NotificationGateway)
+        + sendNotification(email: String, subject: String, body: String): boolean
+    }
+
+    class PortalAlertNotificationDecorator {
+        + PortalAlertNotificationDecorator(wrappee: NotificationGateway)
+        + sendNotification(email: String, subject: String, body: String): boolean
+    }
+
+    class AuditLoggingNotificationDecorator {
+        + AuditLoggingNotificationDecorator(wrappee: NotificationGateway)
+        + sendNotification(email: String, subject: String, body: String): boolean
+    }
+}
+
+package "External Libraries & Services" {
+    class StripeApiClient {
+        + listCharges(sinceEpoch: long): List<ChargeDTO>
+    }
+
+    class SmtpMailClient {
+        + dispatchEmail(to: String, title: String, content: String): void
+    }
+
+    class HolidayCalendarLib {
+        + checkHoliday(isoCountry: String, date: LocalDate): boolean
     }
 }
 
@@ -325,15 +363,49 @@ Invoice "1" -- "0..*" PaymentAllocation : payments
 Invoice "0..1" <-- "0..*" Notification : relatedInvoice
 User "0..1" <-- "0..*" Notification : recipientUser
 
-' Infrastructure -> Domain Ports
+' Infrastructure -> Domain Ports (Adapter)
 BankingPaymentGateway <|.. BankingApiAdapter
 NotificationGateway <|.. SmtpNotificationAdapter
 BusinessCalendarService <|.. RegionalCalendarAdapter
+
+' Adapter -> External Adaptees
+BankingApiAdapter --> StripeApiClient : adapts
+SmtpNotificationAdapter --> SmtpMailClient : adapts
+RegionalCalendarAdapter --> HolidayCalendarLib : adapts
+
+' Notification Decorator hierarchy
+NotificationGateway <|.. NotificationDecorator
+NotificationDecorator o--> NotificationGateway : wrappee
+NotificationDecorator <|-- SmsNotificationDecorator
+NotificationDecorator <|-- PortalAlertNotificationDecorator
+NotificationDecorator <|-- AuditLoggingNotificationDecorator
+
+' Pattern code notes
+note bottom of BankingApiAdapter
+  **Adapter:**
+  public List<BankTransaction> fetchTransactionsSince(LocalDateTime cp) {
+      List<ChargeDTO> charges = stripeClient.listCharges(toEpoch(cp));
+      return mapToDomainTransactions(charges);
+  }
+end note
+
+note bottom of NotificationDecorator
+  **Decorator (configurable channel stack):**
+  NotificationGateway notifier = new SmtpNotificationAdapter(smtpClient);
+  if (smsEnabled) notifier = new SmsNotificationDecorator(notifier);
+  if (portalAlert) notifier = new PortalAlertNotificationDecorator(notifier);
+  notifier = new AuditLoggingNotificationDecorator(notifier);
+  notifier.sendNotification(email, subject, body);
+end note
 
 ' Layout: keep infrastructure below domain (4 stacked layers) and expand domain rightward
 Subscription -[hidden]right-> User
 InvoiceLine -[hidden]-> RegionalCalendarAdapter
 Notification -[hidden]-> SmtpNotificationAdapter
 PaymentAllocation -[hidden]-> BankingApiAdapter
+SmtpNotificationAdapter -[hidden]right-> NotificationDecorator
+RegionalCalendarAdapter -[hidden]down-> HolidayCalendarLib
+SmtpNotificationAdapter -[hidden]down-> SmtpMailClient
+BankingApiAdapter -[hidden]down-> StripeApiClient
 
 @enduml

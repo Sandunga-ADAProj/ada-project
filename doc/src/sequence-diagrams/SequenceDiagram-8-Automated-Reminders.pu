@@ -33,7 +33,7 @@ end box
 box "Infrastructure Layer" #F5F7FA
     participant "calendarAdapter : RegionalCalendarAdapter" as CalAdapter <<infrastructure>>
     participant "notificationStorage : DatabaseNotificationRepository" as DbRepo <<infrastructure>>
-    participant "notificationAdapter : NotificationServiceAdapter" as NotifAdapter <<infrastructure>>
+    participant "notificationAdapter : SmtpNotificationAdapter" as NotifAdapter <<infrastructure>>
 end box
 
 autonumber "<b>[00]</b>"

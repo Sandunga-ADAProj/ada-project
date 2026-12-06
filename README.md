@@ -18,6 +18,12 @@ Está diseñado como **un único diagrama legible** centrado en el flujo princip
    - **Puertos (`<<interface>>`):** `BankingPaymentGateway`, `NotificationGateway` y `BusinessCalendarService`.
 4. **Infrastructure (`com.invoicingsystem.infrastructure`):** Adaptadores concretos (`BankingApiAdapter`, `SmtpNotificationAdapter`, `RegionalCalendarAdapter`) que implementan los puertos del dominio.
 
+## Documentación de Patrones de Diseño
+
+La justificación y detalle de los patrones aplicados se encuentra en [`doc/src/design-patterns/DesignPatterns.md`](doc/src/design-patterns/DesignPatterns.md):
+
+- **Estructurales:** `Adapter` (puertos de dominio e integraciones externas) y `Decorator` (canales y auditoría configurables sobre `NotificationGateway`).
+
 ### Renderizado de diagramas
 
 ```bash
