@@ -41,14 +41,18 @@ public class BankingApiAdapter implements BankingPaymentGateway {
 ### Benefits
 * **Decoupling and Dependency Inversion:** The domain and controllers only depend on domain-owned interfaces (`BankingPaymentGateway`, `NotificationGateway`, `BusinessCalendarService`).
 * **Non-Invasive Reuse:** Third-party libraries or external APIs can be integrated without modifying their source code or polluting the domain model with external DTOs.
-* **Easy Provider Replacement:** Switching banking or email providers only requires implementing a new adapter for the corresponding port (satisfying `NFR-2.3`).
+* **Easy Provider Replacement:** Switching banking or email providers only requires implementing a new adapter for the corresponding port.
+
+### Related Diagrams & Requirements
+* **Class Diagram:** [`ClassDiagram.pu`](../class-diagrams/ClassDiagram.pu)
+* **Requirements:** `NFR-2.3` (external provider decoupling)
 
 ---
 
 ## 2. Decorator
 
 ### Problem in the System
-According to the notification dispatch and trigger configuration use cases ([`UC-23`](../use-case-specifications/UC-23-send-automated-notifications.md) and [`UC-24`](../use-case-specifications/UC-24-configure-notification-triggers.md)), a notification may require different delivery channels and cross-cutting behaviors depending on the active rule or configuration:
+According to the notification dispatch and trigger configuration use cases (`UC-23` and `UC-24`), a notification may require different delivery channels and cross-cutting behaviors depending on the active rule or configuration:
 * Base email delivery (`FR-4.1`).
 * Additional **SMS** delivery when enabled by the notification rule (`UC-24`).
 * **In-portal alert** on the administrator dashboard (`FR-4.2`).
@@ -110,3 +114,7 @@ notifier.sendNotification(email, subject, body);
 * **Flexible Runtime Composition:** Channels and responsibilities are activated and combined according to configured rules without modifying controllers (`CustomerController`, `InvoicingController`).
 * **No Subclass Explosion:** Each channel or responsibility is isolated in a single, small, cohesive class.
 * **Full Compatibility:** By sharing the `NotificationGateway` interface, existing clients and sequence diagrams work transparently with the decorated object.
+
+### Related Diagrams & Requirements
+* **Class Diagram:** [`ClassDiagram.pu`](../class-diagrams/ClassDiagram.pu)
+* **Requirements:** `FR-4.1`, `FR-4.2`, `FR-5.4`, `UC-23`, `UC-24`

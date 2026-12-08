@@ -1,0 +1,158 @@
+@startuml
+top to bottom direction
+scale max 4096x4096
+hide circle
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 24
+skinparam ranksep 28
+
+' --- Styling ---
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #2B3E6A
+    FontColor #000000
+    ArrowColor #2B3E6A
+}
+
+skinparam note {
+    BackgroundColor #FDE2B8
+    BorderColor #2B3E6A
+    FontColor #000000
+}
+
+skinparam package {
+    BackgroundColor #F8FAFC
+    BorderColor #64748B
+    FontColor #1E293B
+}
+
+' ==========================================================
+' 1) APPLICATION LAYER (CLIENTS)
+' ==========================================================
+package "com.invoicingsystem.application" {
+    class InvoicingController {
+        + issueAndSendInvoice(invoiceNumber: String): Invoice
+        + processScheduledReminders(date: LocalDate): void
+    }
+
+    class ReconciliationController {
+        + runAutomatedReconciliation(): void
+        + resolveUnmatchedTransaction(txId: String, invoiceNumber: String): PaymentAllocation
+    }
+}
+
+' ==========================================================
+' 2) DOMAIN LAYER (STATE PATTERN)
+' ==========================================================
+package "com.invoicingsystem.domain" {
+    enum InvoiceStatus <<enum>> {
+        DRAFT
+        READY
+        ISSUED
+        SENT
+        OVERDUE
+        PARTIALLY_RECONCILED
+        PAID
+    }
+
+    class Invoice {
+        - invoiceNumber: String
+        - status: InvoiceStatus
+        - state: InvoiceState
+        + getStatus(): InvoiceStatus
+        + changeStatus(newStatus: InvoiceStatus): boolean
+        - setState(state: InvoiceState): void
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
+        + getOutstandingBalance(): float
+    }
+
+    interface InvoiceState <<interface>> {
+        + getStatus(): InvoiceStatus
+        + nextState(newStatus: InvoiceStatus): InvoiceState
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
+    }
+
+    together {
+        class DraftState {
+            + getStatus(): InvoiceStatus
+            + nextState(newStatus: InvoiceStatus): InvoiceState
+            + isEditable(): boolean
+            + isReminderEligible(): boolean
+        }
+        class ReadyState {
+            + getStatus(): InvoiceStatus
+            + nextState(newStatus: InvoiceStatus): InvoiceState
+            + isEditable(): boolean
+            + isReminderEligible(): boolean
+        }
+        class IssuedState {
+            + getStatus(): InvoiceStatus
+            + nextState(newStatus: InvoiceStatus): InvoiceState
+            + isEditable(): boolean
+            + isReminderEligible(): boolean
+        }
+        class SentState {
+            + getStatus(): InvoiceStatus
+            + nextState(newStatus: InvoiceStatus): InvoiceState
+            + isEditable(): boolean
+            + isReminderEligible(): boolean
+        }
+        class OverdueState {
+            + getStatus(): InvoiceStatus
+            + nextState(newStatus: InvoiceStatus): InvoiceState
+            + isEditable(): boolean
+            + isReminderEligible(): boolean
+        }
+        class PaidState {
+            + getStatus(): InvoiceStatus
+            + nextState(newStatus: InvoiceStatus): InvoiceState
+            + isEditable(): boolean
+            + isReminderEligible(): boolean
+        }
+        class PartiallyReconciledState {
+            + getStatus(): InvoiceStatus
+            + nextState(newStatus: InvoiceStatus): InvoiceState
+            + isEditable(): boolean
+            + isReminderEligible(): boolean
+        }
+    }
+}
+
+' ==========================================================
+' 3) RELATIONSHIPS
+' ==========================================================
+InvoicingController ..> Invoice
+ReconciliationController ..> Invoice
+
+Invoice "1" *-- "1" InvoiceState : currentState
+Invoice ..> InvoiceStatus
+InvoiceState ..> InvoiceStatus
+
+InvoiceState <|.. DraftState
+InvoiceState <|.. ReadyState
+InvoiceState <|.. IssuedState
+InvoiceState <|.. SentState
+InvoiceState <|.. OverdueState
+InvoiceState <|.. PaidState
+InvoiceState <|.. PartiallyReconciledState
+
+' Layout: keep concrete states in 2 compact rows
+DraftState -[hidden]down-> OverdueState
+ReadyState -[hidden]down-> PaidState
+IssuedState -[hidden]down-> PartiallyReconciledState
+
+note bottom of PaidState
+  **State (Invoice delegation):**
+  public boolean changeStatus(InvoiceStatus newStatus) {
+      InvoiceState next = state.nextState(newStatus);
+      if (next == null) return false;
+      setState(next);
+      return true;
+  }
+  public boolean isEditable() { return state.isEditable(); }
+end note
+
+@enduml

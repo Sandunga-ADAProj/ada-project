@@ -26,8 +26,10 @@ entity "NOTIFICATION_RULE" as NOTIFICATION_RULE {
   {field} *templateId : UUID <<FK>>
   {field} *triggerType : VARCHAR(64)
   {field} delayDays : INTEGER
+  {field} overdueDays : INTEGER
   {field} thresholdAmount : NUMERIC(19,4)
   {field} thresholdCurrency : CHAR(3)
+  {field} targetAccountStanding : VARCHAR(32)
   {field} *frequencyDays : INTEGER
   {field} *recipientPolicy : TEXT
   {field} *enabled : BOOLEAN
@@ -120,4 +122,21 @@ CANCELLATION_REQUEST |o--o{ NOTIFICATION
 NOTIFICATION_RULE |o--o{ NOTIFICATION
 NOTIFICATION_TEMPLATE ||--o{ NOTIFICATION
 NOTIFICATION ||--o{ NOTIFICATION_ATTEMPT
+
+note right of NOTIFICATION_RULE
+  Custom notification strategies:
+
+  OVERDUE:
+    overdueDays is required.
+
+  OUTSTANDING_BALANCE:
+    thresholdAmount and thresholdCurrency
+    are required.
+
+  ACCOUNT_STANDING:
+    targetAccountStanding is required.
+
+  Condition-specific parameters must
+  match the configured triggerType.
+end note
 @enduml

@@ -1,0 +1,122 @@
+@startuml
+top to bottom direction
+scale max 4096x4096
+hide circle
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 24
+skinparam ranksep 28
+
+' --- Styling ---
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #2B3E6A
+    FontColor #000000
+    ArrowColor #2B3E6A
+}
+
+skinparam note {
+    BackgroundColor #FDE2B8
+    BorderColor #2B3E6A
+    FontColor #000000
+}
+
+skinparam package {
+    BackgroundColor #F8FAFC
+    BorderColor #64748B
+    FontColor #1E293B
+}
+
+' ==========================================================
+' 1) APPLICATION LAYER (CLIENT)
+' ==========================================================
+package "com.invoicingsystem.application" {
+    class InvoicingController {
+        + processScheduledReminders(date: LocalDate): void
+    }
+}
+
+' ==========================================================
+' 2) DOMAIN LAYER (STRATEGY PATTERN)
+' ==========================================================
+package "com.invoicingsystem.domain" {
+    enum AccountStanding <<enum>> {
+        UP_TO_DATE
+        OVERDUE
+        SUSPENDED
+        IN_DISPUTE
+    }
+
+    class NotificationRule {
+        - ruleId: String
+        - triggerType: String
+        - delayDays: int
+        - overdueIntervalDays: int
+        - enabled: boolean
+        - condition: NotificationCondition
+        + setCondition(condition: NotificationCondition): void
+        + evaluate(context: NotificationEvaluationContext): boolean
+    }
+
+    interface NotificationCondition <<interface>> {
+        + evaluate(context: NotificationEvaluationContext): boolean
+    }
+
+    class NotificationEvaluationContext {
+        - customer: Customer
+        - invoice: Invoice
+        - evaluationDate: LocalDate
+    }
+
+    class OverdueCondition {
+        - days: int
+        + evaluate(context: NotificationEvaluationContext): boolean
+    }
+
+    class OutstandingBalanceCondition {
+        - threshold: BigDecimal
+        - thresholdCurrency: String
+        + evaluate(context: NotificationEvaluationContext): boolean
+    }
+
+    class AccountStandingCondition {
+        - standing: AccountStanding
+        + evaluate(context: NotificationEvaluationContext): boolean
+    }
+
+    class Customer {
+        - customerId: String
+        - standing: AccountStanding
+        + getStanding(): AccountStanding
+        + getOutstandingBalance(): float
+    }
+
+    class Invoice {
+        - invoiceNumber: String
+        + getOutstandingBalance(): float
+    }
+}
+
+' ==========================================================
+' 3) RELATIONSHIPS
+' ==========================================================
+InvoicingController ..> NotificationRule
+
+NotificationRule "1" o-- "0..1" NotificationCondition : condition
+NotificationCondition <|.. OverdueCondition
+NotificationCondition <|.. OutstandingBalanceCondition
+NotificationCondition <|.. AccountStandingCondition
+
+NotificationCondition ..> NotificationEvaluationContext
+NotificationEvaluationContext --> "1" Customer
+NotificationEvaluationContext --> "0..1" Invoice
+AccountStandingCondition ..> AccountStanding
+
+note bottom of OutstandingBalanceCondition
+  **Strategy (NotificationRule.evaluate):**
+  public boolean evaluate(NotificationEvaluationContext context) {
+      return enabled && condition != null && condition.evaluate(context);
+  }
+end note
+
+@enduml

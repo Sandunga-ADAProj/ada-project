@@ -1,4 +1,4 @@
-﻿@startuml CorrectedERD
+@startuml CorrectedERD
 hide circle
 skinparam linetype polyline
 skinparam nodesep 65
@@ -447,8 +447,10 @@ package "Notifications" {
   {field} *templateId : UUID <<FK>>
   {field} *triggerType : VARCHAR(64)
   {field} delayDays : INTEGER
+  {field} overdueDays : INTEGER
   {field} thresholdAmount : NUMERIC(19,4)
   {field} thresholdCurrency : CHAR(3)
+  {field} targetAccountStanding : VARCHAR(32)
   {field} *frequencyDays : INTEGER
   {field} *recipientPolicy : TEXT
   {field} *enabled : BOOLEAN

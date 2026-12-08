@@ -24,7 +24,7 @@ box "Presentation Layer" #F5F7FA
     participant "customerView : CustomerManagementView" as View <<boundary>>
 end box
 box "Application Layer" #EBF0F5
-    participant "customerCtrl : CustomerAndSubscriptionController" as Ctrl <<control>>
+    participant "customerCtrl : CustomerController" as Ctrl <<control>>
 end box
 box "Domain Layer" #FFFFFF
     participant "newCustomer : Customer" as Customer

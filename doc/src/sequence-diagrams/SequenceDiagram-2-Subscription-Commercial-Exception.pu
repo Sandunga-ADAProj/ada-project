@@ -31,7 +31,7 @@ box "Presentation Layer" #F5F7FA
 end box
 
 box "Application Layer" #EBF0F5
-    participant Ctrl as "customerCtrl : CustomerAndSubscriptionController" <<control>>
+    participant Ctrl as "subscriptionCtrl : SubscriptionController" <<control>>
 end box
 
 box "Domain Layer" #FFFFFF

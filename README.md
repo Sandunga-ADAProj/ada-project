@@ -4,7 +4,9 @@ Sistema de gestión de clientes, suscripciones, facturación recurrente y concil
 
 ## Diagramas de Clases
 
-El diagrama de clases principal se encuentra en [`doc/src/class-diagrams/ClassDiagram.pu`](doc/src/class-diagrams/ClassDiagram.pu) (renderizado en [`doc/class-diagrams/ClassDiagram.png`](doc/class-diagrams/ClassDiagram.png) y [`doc/class-diagrams/ClassDiagram.svg`](doc/class-diagrams/ClassDiagram.svg)).
+El diagrama de clases principal se encuentra en [`doc/src/class-diagrams/ClassDiagram.pu`](doc/src/class-diagrams/ClassDiagram.pu) (renderizado en [`doc/class-diagrams/ClassDiagram.png`](doc/class-diagrams/ClassDiagram.png) y [`doc/class-diagrams/ClassDiagram.svg`](doc/class-diagrams/ClassDiagram.svg)), junto con vistas específicas para cada patrón de comportamiento:
+- **State:** [`ClassDiagram-Behavioral-State.pu`](doc/src/class-diagrams/ClassDiagram-Behavioral-State.pu)
+- **Strategy:** [`ClassDiagram-Behavioral-Strategy.pu`](doc/src/class-diagrams/ClassDiagram-Behavioral-Strategy.pu)
 
 Está diseñado como **un único diagrama legible** centrado en el flujo principal del sistema bajo una arquitectura por capas (Presentation, Application, Domain e Infrastructure):
 
@@ -13,16 +15,17 @@ Está diseñado como **un único diagrama legible** centrado en el flujo princip
 3. **Domain (`com.invoicingsystem.domain`):**
    - **Acceso:** `User` y `AccessRole` para control de permisos.
    - **CRM y Suscripciones:** `Customer`, `Contact`, `BillingPlan` y `Subscription` modelan el alta de empresas, sus contactos y los acuerdos de facturación recurrente.
-   - **Facturación y Períodos:** `Invoice`, `InvoiceLine` y `FinancialPeriod` gestionan el ciclo de vida de facturas recurrentes/manuales y el cierre contable.
-   - **Conciliación y Notificaciones:** `BankTransaction`, `PaymentAllocation` y `Notification` enlazan los cobros bancarios con las facturas y los avisos al cliente o usuario.
+   - **Facturación y Períodos:** `Invoice`, `InvoiceLine`, `FinancialPeriod` y `InvoiceState` (`DraftState`, `ReadyState`, `IssuedState`, `SentState`, `OverdueState`, `PaidState`, `PartiallyReconciledState`) gestionan el ciclo de vida de facturas recurrentes/manuales y el cierre contable.
+   - **Conciliación y Reglas de Notificación:** `BankTransaction`, `PaymentAllocation`, `Notification` y `NotificationRule` (`NotificationCondition`) enlazan los cobros bancarios con las facturas y la evaluación de avisos.
    - **Puertos (`<<interface>>`):** `BankingPaymentGateway`, `NotificationGateway` y `BusinessCalendarService`.
-4. **Infrastructure (`com.invoicingsystem.infrastructure`):** Adaptadores concretos (`BankingApiAdapter`, `SmtpNotificationAdapter`, `RegionalCalendarAdapter`) que implementan los puertos del dominio.
+4. **Infrastructure (`com.invoicingsystem.infrastructure`):** Adaptadores concretos (`BankingApiAdapter`, `SmtpNotificationAdapter`, `RegionalCalendarAdapter`) y decoradores de notificación que implementan los puertos del dominio.
 
 ## Documentación de Patrones de Diseño
 
-La justificación y detalle de los patrones aplicados se encuentra en [`doc/src/design-patterns/DesignPatterns.md`](doc/src/design-patterns/DesignPatterns.md):
+La justificación y detalle de los patrones aplicados (4 en total) se encuentra en `doc/src/design-patterns/`:
 
-- **Estructurales:** `Adapter` (puertos de dominio e integraciones externas) y `Decorator` (canales y auditoría configurables sobre `NotificationGateway`).
+- **Estructurales ([`StructuralDesignPatterns.md`](doc/src/design-patterns/StructuralDesignPatterns.md)):** `Adapter` (puertos de dominio e integraciones externas) y `Decorator` (canales y auditoría configurables sobre `NotificationGateway`).
+- **De Comportamiento ([`BehaviouralDesignPatterns.md`](doc/src/design-patterns/BehaviouralDesignPatterns.md)):** `State` (ciclo de vida de `Invoice` vía `InvoiceState`) y `Strategy` (condiciones configurables de `NotificationRule` vía `NotificationCondition`).
 
 ### Renderizado de diagramas
 

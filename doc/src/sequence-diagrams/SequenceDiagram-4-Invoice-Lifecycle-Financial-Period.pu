@@ -21,11 +21,11 @@ actor "adminUser : Admin" as Admin
 actor "superAdmin : SuperAdmin" as SuperAdmin
 
 box "Presentation Layer" #F5F7FA
-    participant "invoicingView : InvoicingAndReconciliationView" as View <<boundary>>
+    participant "invoicingView : InvoicingView" as View <<boundary>>
     participant "administrationView : SystemAdministrationView" as AdminView <<boundary>>
 end box
 box "Application Layer" #EBF0F5
-    participant "invoicingCtrl : InvoicingAndBillingController" as Ctrl <<control>>
+    participant "invoicingCtrl : InvoicingController" as Ctrl <<control>>
 end box
 box "Domain Layer" #FFFFFF
     participant "targetInvoice : Invoice" as Invoice
@@ -33,6 +33,7 @@ box "Domain Layer" #FFFFFF
     participant "fiscalPeriod : FinancialPeriod" as Period
     participant "accountingExport : AccountingExportPackage" as Pkg
     participant "notificationGateway : NotificationGateway" as Notifier <<interface>>
+    participant "currentState : InvoiceState" as State <<interface>>
 end box
 
 autonumber "<b>[00]</b>"
@@ -76,61 +77,88 @@ else Financial period open
     Ctrl -> Ctrl : authorized = true
 end
 
-== Step 2: Issue, Mark SENT & Trigger Company Notification (FR-2.4, FR-4.1.1) ==
+== Step 2: Issue, Send & State Transitions (FR-2.4, FR-4.1.1) ==
+
 alt Invoice operation authorized
     Ctrl -> Ctrl : validateInvoiceForIssuance(targetInvoice)
+
     alt Invoice valid and status READY
         Ctrl -> Invoice : setIssueDate(today)
         activate Invoice
         Invoice --> Ctrl : completed
         deactivate Invoice
+
         Ctrl -> Invoice : changeStatus(ISSUED)
         activate Invoice
+
+        Invoice -> State : nextState(ISSUED)
+        activate State
+        State --> Invoice : IssuedState
+        deactivate State
+
+        Invoice -> Invoice : setState(issuedState)
         Invoice --> Ctrl : true
         deactivate Invoice
-        ref over Ctrl, Invoice : DS-BASE: Invoice Issuance Audit & Admin Alert
-
-        Ctrl -> Invoice : changeStatus(SENT)
-        activate Invoice
-        Invoice --> Ctrl : true
-        deactivate Invoice
-
-        note over Invoice
-            SENT records the invoice dispatch event.
-            Email delivery is tracked separately
-            through Notification status.
+        note over Invoice, State
+            The current state is now IssuedState.
+            Subsequent state operations delegate
+            to this new concrete state.
         end note
+
+        ref over Ctrl, Invoice : DS-BASE: Invoice Issuance Audit & Admin Alert
 
         Ctrl -> Notifier : sendNotification(customer.companyEmail, "Invoice sent", invoiceLink)
         activate Notifier
         Notifier --> Ctrl : sent
         deactivate Notifier
+
         alt Notification sent successfully
+            Ctrl -> Invoice : changeStatus(SENT)
+            activate Invoice
+
+            Invoice -> State : nextState(SENT)
+            activate State
+            State --> Invoice : SentState
+            deactivate State
+
+            Invoice -> Invoice : setState(sentState)
+            Invoice --> Ctrl : true
+            deactivate Invoice
+
+            Ctrl -> Ctrl : scheduleFollowUpReminders(targetInvoice)
+
             ref over Ctrl, Invoice : DS-BASE: Notification Delivered Audit
+
             Ctrl --> View : targetInvoice
             View -> View : renderInvoiceDetails(targetInvoice, comments)
             View --> Admin : Display SENT status
+
         else Notification dispatch failed
             Ctrl -> Ctrl : queueInvoiceNotificationRetry(targetInvoice, customer.companyEmail)
+
             note over Invoice
-                Invoice remains SENT; notification is FAILED
-                and will be retried, without reissuing the invoice.
+                Invoice remains ISSUED.
+                Delivery will be retried
+                without reissuing the invoice.
             end note
+
             ref over Ctrl, Invoice : DS-BASE: Failed Notification Audit
-            Ctrl --> View : Invoice marked SENT; email queued for retry
+
+            Ctrl --> View : Invoice issued but could not be sent
             View --> Admin : Display notification warning
         end
+
     else Invoice invalid or not READY
         Ctrl --> View : Validation failed
         View --> Admin : Display validation error
     end
+
 else Invoice operation not authorized
     note over Ctrl, Invoice : No invoice mutation occurs without authorization
 end
 
 deactivate Ctrl
 deactivate View
-
 == Step 3: Accounting Export Package & Audit Metadata (FR-6.3, FR-6.4) ==
 Admin -> View : onExportPackageClicked(fiscalPeriod, filters)
 activate View

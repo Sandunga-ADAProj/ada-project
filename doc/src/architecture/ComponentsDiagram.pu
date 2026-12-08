@@ -60,7 +60,7 @@ rectangle "Application Layer" as APP {
     component "ConfigurationController" as ConfigCtrl
     component "CustomerController" as CustomerCtrl
     component "SubscriptionController" as SubscriptionCtrl
-    component "BillingController" as BillingCtrl
+    component "InvoicingController" as BillingCtrl
     component "ReconciliationController" as ReconCtrl
 }
 

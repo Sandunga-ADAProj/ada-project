@@ -1,10 +1,11 @@
 @startuml
+top to bottom direction
 scale max 4096x4096
 hide circle
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
-skinparam nodesep 28
-skinparam ranksep 32
+skinparam nodesep 24
+skinparam ranksep 30
 
 ' --- Styling ---
 skinparam class {
@@ -112,16 +113,6 @@ package "com.invoicingsystem.domain" {
         IN_DISPUTE
     }
 
-    enum InvoiceStatus <<enum>> {
-        DRAFT
-        READY
-        ISSUED
-        SENT
-        OVERDUE
-        PARTIALLY_RECONCILED
-        PAID
-    }
-
     enum InvoiceType <<enum>> {
         RECURRING
         ONE_OFF
@@ -151,6 +142,7 @@ package "com.invoicingsystem.domain" {
         - status: CustomerStatus
         - standing: AccountStanding
         + hasCompleteTaxInfo(): boolean
+        + getStanding(): AccountStanding
         + getOutstandingBalance(): float
     }
 
@@ -185,14 +177,27 @@ package "com.invoicingsystem.domain" {
         - invoiceNumber: String
         - type: InvoiceType
         - status: InvoiceStatus
+        - state: InvoiceState
         - issueDate: LocalDate
         - dueDate: LocalDate
         - subtotal: float
         - vatAmount: float
         - total: float
         + calculateTotals(): void
+        + getStatus(): InvoiceStatus
         + changeStatus(newStatus: InvoiceStatus): boolean
+        - setState(state: InvoiceState): void
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
         + getOutstandingBalance(): float
+    }
+
+    ' --- State Pattern (Invoice Lifecycle; concrete states in ClassDiagram-BehavioralPatterns) ---
+    interface InvoiceState <<interface>> {
+        + getStatus(): InvoiceStatus
+        + nextState(newStatus: InvoiceStatus): InvoiceState
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
     }
 
     class InvoiceLine {
@@ -228,13 +233,28 @@ package "com.invoicingsystem.domain" {
         - allocationDate: LocalDate
     }
 
-    ' --- Notifications ---
+    ' --- Notifications & Strategy Pattern (concrete strategies in ClassDiagram-BehavioralPatterns) ---
     class Notification {
         - notificationId: String
         - recipientEmail: String
         - scheduledDate: LocalDate
         - sentAt: LocalDateTime
         - status: String
+    }
+
+    class NotificationRule {
+        - ruleId: String
+        - triggerType: String
+        - delayDays: int
+        - overdueIntervalDays: int
+        - enabled: boolean
+        - condition: NotificationCondition
+        + setCondition(condition: NotificationCondition): void
+        + evaluate(context: NotificationEvaluationContext): boolean
+    }
+
+    interface NotificationCondition <<interface>> {
+        + evaluate(context: NotificationEvaluationContext): boolean
     }
 
     ' --- Outbound Ports (Interfaces) ---
@@ -368,6 +388,12 @@ BankingPaymentGateway <|.. BankingApiAdapter
 NotificationGateway <|.. SmtpNotificationAdapter
 BusinessCalendarService <|.. RegionalCalendarAdapter
 
+' Behavioral Pattern: State (Invoice Lifecycle)
+Invoice "1" *-- "1" InvoiceState : currentState
+
+' Behavioral Pattern: Strategy (Notification Rules)
+NotificationRule "1" o-- "0..1" NotificationCondition : condition
+
 ' Adapter -> External Adaptees
 BankingApiAdapter --> StripeApiClient : adapts
 SmtpNotificationAdapter --> SmtpMailClient : adapts
@@ -380,7 +406,7 @@ NotificationDecorator <|-- SmsNotificationDecorator
 NotificationDecorator <|-- PortalAlertNotificationDecorator
 NotificationDecorator <|-- AuditLoggingNotificationDecorator
 
-' Pattern code notes (placed at the very bottom to avoid widening the canvas)
+' Pattern code notes (placed at the very bottom below External Libraries)
 note bottom of StripeApiClient
   **Adapter:**
   public List<BankTransaction> fetchTransactionsSince(LocalDateTime cp) {
@@ -389,7 +415,7 @@ note bottom of StripeApiClient
   }
 end note
 
-note bottom of PortalAlertNotificationDecorator
+note bottom of SmtpMailClient
   **Decorator (configurable channel stack):**
   NotificationGateway notifier = new SmtpNotificationAdapter(smtpClient);
   if (smsEnabled) notifier = new SmsNotificationDecorator(notifier);

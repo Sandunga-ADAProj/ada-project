@@ -26,7 +26,7 @@ actor Admin as "adminUser : Admin"
 actor Scheduler as "reconciliationScheduler : SystemDaemon"
 
 box "Presentation Layer" #F5F7FA
-    participant View as "reconcileView : InvoicingAndReconciliationView" <<boundary>>
+    participant View as "reconcileView : ReconciliationView" <<boundary>>
 end box
 
 box "Application Layer" #EBF0F5
@@ -37,6 +37,7 @@ box "Domain Layer" #FFFFFF
     participant Gateway as "bankingGateway : BankingPaymentGateway" <<interface>>
     participant Tx as "bankTx : BankTransaction"
     participant Invoice as "matchedInvoice : Invoice"
+    participant State as "currentState : InvoiceState" <<interface>>
     participant Alloc as "paymentAlloc : PaymentAllocation"
     participant ManualAlloc as "manualPaymentAlloc : PaymentAllocation"
     participant Cust as "customerAccount : Customer"
@@ -117,6 +118,17 @@ else Transactions retrieved successfully
 
             else Valid payment
 
+            note over Ctrl, Invoice
+                Validate invoice state before allocation.
+
+                Payment allocation, transaction status
+                and invoice state changes are atomic.
+
+                If a state transition fails,
+                roll back the reconciliation.
+            end note
+
+
                 Ctrl -> Ctrl : allocatePayment(bankTx, matchedInvoice, bankTx.amount)
 
                 create Alloc
@@ -136,6 +148,13 @@ else Transactions retrieved successfully
 
                     Ctrl -> Invoice : changeStatus(PAID)
                     activate Invoice
+
+                    Invoice -> State : nextState(PAID)
+                    activate State
+                    State --> Invoice : paidState
+                    deactivate State
+
+                    Invoice -> Invoice : setState(paidState)
                     Invoice --> Ctrl : true
                     deactivate Invoice
 
@@ -146,17 +165,23 @@ else Transactions retrieved successfully
                         deactivate Cust
                     end
 
-                    ref over Ctrl, Invoice : DS-BASE: Invoice Paid Notification & Audit (FR-4.2.1)
-
+                    ref over Ctrl, Invoice : DS-BASE: Payment Notification & Audit
                 else Remaining invoice balance is greater than zero
 
                     Ctrl -> Invoice : changeStatus(PARTIALLY_RECONCILED)
                     activate Invoice
+
+                    Invoice -> State : nextState(PARTIALLY_RECONCILED)
+                    activate State
+                    State --> Invoice : partiallyReconciledState
+                    deactivate State
+
+                    Invoice -> Invoice : setState(partiallyReconciledState)
                     Invoice --> Ctrl : true
                     deactivate Invoice
 
+                    Ctrl -> Ctrl : persistReconciliation()
                     ref over Ctrl, Invoice : DS-BASE: Partial Payment Audit
-
                 end
             end
         end
@@ -181,6 +206,16 @@ Ctrl -> Ctrl : validateManualResolution(adminUser, bankTx, matchedInvoice)
 
 alt Transaction unmatched, administrator authorized and amount valid
 
+    note over Ctrl, Invoice
+        Validate invoice state before allocation.
+
+        Payment allocation, transaction status
+        and invoice state changes are atomic.
+
+        If a state transition fails,
+        roll back the reconciliation.
+    end note
+
     Ctrl -> Ctrl : allocatePayment(bankTx, matchedInvoice, bankTx.amount)
 
     create ManualAlloc
@@ -200,6 +235,13 @@ alt Transaction unmatched, administrator authorized and amount valid
 
         Ctrl -> Invoice : changeStatus(PAID)
         activate Invoice
+
+        Invoice -> State : nextState(PAID)
+        activate State
+        State --> Invoice : paidState
+        deactivate State
+
+        Invoice -> Invoice : setState(paidState)
         Invoice --> Ctrl : true
         deactivate Invoice
 
@@ -210,17 +252,23 @@ alt Transaction unmatched, administrator authorized and amount valid
             deactivate Cust
         end
 
-        ref over Ctrl, Invoice : DS-BASE: Invoice Paid Notification & Audit (FR-4.2.1)
-
+        ref over Ctrl, Invoice : DS-BASE: Payment Notification & Audit
     else Remaining invoice balance is greater than zero
 
-        Ctrl -> Invoice : changeStatus(PARTIALLY_RECONCILED)
+      Ctrl -> Invoice : changeStatus(PARTIALLY_RECONCILED)
         activate Invoice
+
+        Invoice -> State : nextState(PARTIALLY_RECONCILED)
+        activate State
+        State --> Invoice : partiallyReconciledState
+        deactivate State
+
+        Invoice -> Invoice : setState(partiallyReconciledState)
         Invoice --> Ctrl : true
         deactivate Invoice
 
+        Ctrl -> Ctrl : persistReconciliation()
         ref over Ctrl, Invoice : DS-BASE: Partial Payment Audit
-
     end
 
     Ctrl --> View : Resolution successful

@@ -31,12 +31,12 @@ actor Scheduler as "delegationScheduler : SystemDaemon"
 '
 '  Presentation Layer:
 '    PortalDashboardView      (<<boundary>>) — AccessConfigAPI
-'    InvoicingAndReconciliationView (<<boundary>>) — InvoicingBillingAPI
+'    InvoicingView (<<boundary>>) — InvoicingBillingAPI
 '
 '  Application Layer:
-'    AccessAndConfigController (<<control>>) — uses UserAPI, BillingPlanAPI,
+'    AccessController (<<control>>) — uses UserAPI, BillingPlanAPI,
 '                                              NotificationGateway
-'    InvoicingAndBillingController (<<control>>) — uses InvoiceAPI,
+'    InvoicingController (<<control>>) — uses InvoiceAPI,
 '                                                  NotificationGateway,
 '                                                  BusinessCalendarService
 '
@@ -47,14 +47,14 @@ actor Scheduler as "delegationScheduler : SystemDaemon"
 
 box "Presentation Layer" #F5F7FA
     participant PView as "portalView : PortalDashboardView" <<boundary>>
-    participant IView as "invoicingView : InvoicingAndReconciliationView" <<boundary>>
+    participant IView as "invoicingView : InvoicingView" <<boundary>>
 end box
 
 box "Application Layer" #EBF0F5
-    ' AccessAndConfigController — uses UserAPI & NotificationGateway
-    participant ACtrl as "accessCtrl : AccessAndConfigController" <<control>>
-    ' InvoicingAndBillingController — uses InvoiceAPI & NotificationGateway
-    participant ICtrl as "invoicingCtrl : InvoicingAndBillingController" <<control>>
+    ' AccessController — uses UserAPI & NotificationGateway
+    participant ACtrl as "accessCtrl : AccessController" <<control>>
+    ' InvoicingController — uses InvoiceAPI & NotificationGateway
+    participant ICtrl as "invoicingCtrl : InvoicingController" <<control>>
 end box
 
 box "Domain Layer" #FFFFFF

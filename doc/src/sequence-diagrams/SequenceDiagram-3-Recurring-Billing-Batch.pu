@@ -26,7 +26,7 @@ title Sequence Diagram - Automated Recurring Billing Batch & Calendar Adjustment
 actor Scheduler as "billingScheduler : SystemDaemon"
 
 box "Application Layer" #EBF0F5
-    participant Ctrl as "invoicingCtrl : InvoicingAndBillingController" <<control>>
+    participant Ctrl as "invoicingCtrl : InvoicingController" <<control>>
 end box
 
 box "Domain Layer" #FFFFFF

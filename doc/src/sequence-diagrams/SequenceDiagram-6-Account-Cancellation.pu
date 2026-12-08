@@ -32,8 +32,8 @@ box "Presentation Layer" #F5F7FA
 end box
 
 box "Application Layer" #EBF0F5
-    ' CustomerAndSubscriptionController — uses CustomerAPI (ComponentsDiagram)
-    participant Ctrl as "custCtrl : CustomerAndSubscriptionController" <<control>>
+    ' CustomerController — uses CustomerAPI (ComponentsDiagram)
+    participant Ctrl as "custCtrl : CustomerController" <<control>>
 end box
 
 box "Domain Layer" #FFFFFF
@@ -42,7 +42,7 @@ box "Domain Layer" #FFFFFF
     participant Sub as "activeSub : Subscription"
     participant Req as "cancelRequest : CancellationRequest"
     ' Note: Invoice entity belongs to "Invoice Management" subdomain (InvoiceAPI).
-    ' CustomerAndSubscriptionController has no InvoiceAPI dependency; Invoice is NOT
+    ' CustomerController has no InvoiceAPI dependency; Invoice is NOT
     ' messaged directly here — outstanding balance is surfaced through Customer.getOutstandingBalance().
 end box
 
