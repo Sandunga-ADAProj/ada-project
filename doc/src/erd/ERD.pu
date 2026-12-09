@@ -1,4 +1,4 @@
-@startuml CorrectedERD
+@startuml
 hide circle
 skinparam linetype polyline
 skinparam nodesep 65

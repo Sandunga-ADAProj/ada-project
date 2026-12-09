@@ -4,9 +4,11 @@ Sistema de gestión de clientes, suscripciones, facturación recurrente y concil
 
 ## Diagramas de Clases
 
-El diagrama de clases principal se encuentra en [`doc/src/class-diagrams/ClassDiagram.pu`](doc/src/class-diagrams/ClassDiagram.pu) (renderizado en [`doc/class-diagrams/ClassDiagram.png`](doc/class-diagrams/ClassDiagram.png) y [`doc/class-diagrams/ClassDiagram.svg`](doc/class-diagrams/ClassDiagram.svg)), junto con vistas específicas para cada patrón de comportamiento:
-- **State:** [`ClassDiagram-Behavioral-State.pu`](doc/src/class-diagrams/ClassDiagram-Behavioral-State.pu)
-- **Strategy:** [`ClassDiagram-Behavioral-Strategy.pu`](doc/src/class-diagrams/ClassDiagram-Behavioral-Strategy.pu)
+El diagrama de clases principal se encuentra en [`doc/src/class-diagrams/ClassDiagram.pu`](doc/src/class-diagrams/ClassDiagram.pu) (renderizado en [`doc/class-diagrams/ClassDiagram.png`](doc/class-diagrams/ClassDiagram.png) y [`doc/class-diagrams/ClassDiagram.svg`](doc/class-diagrams/ClassDiagram.svg)), junto con vistas específicas para los patrones de diseño:
+- **Creational — Builder:** [`ClassDiagram-Creational-Builder.pu`](doc/src/class-diagrams/ClassDiagram-Creational-Builder.pu)
+- **Creational — Factory Method:** [`ClassDiagram-Creational-FactoryMethod.pu`](doc/src/class-diagrams/ClassDiagram-Creational-FactoryMethod.pu)
+- **Behavioral — State:** [`ClassDiagram-Behavioral-State.pu`](doc/src/class-diagrams/ClassDiagram-Behavioral-State.pu)
+- **Behavioral — Strategy:** [`ClassDiagram-Behavioral-Strategy.pu`](doc/src/class-diagrams/ClassDiagram-Behavioral-Strategy.pu)
 
 Está diseñado como **un único diagrama legible** centrado en el flujo principal del sistema bajo una arquitectura por capas (Presentation, Application, Domain e Infrastructure):
 
@@ -22,10 +24,11 @@ Está diseñado como **un único diagrama legible** centrado en el flujo princip
 
 ## Documentación de Patrones de Diseño
 
-La justificación y detalle de los patrones aplicados (4 en total) se encuentra en `doc/src/design-patterns/`:
+La justificación y detalle de los patrones aplicados (6 en total) se encuentra en `doc/src/design-patterns/`:
 
+- **Creacionales ([`CreationalDesignPatterns.md`](doc/src/design-patterns/CreationalDesignPatterns.md)):** `Builder` (construcción de borradores de `Invoice` vía `InvoiceBuilder`) y `Factory Method` (exportación contable vía `ExportService` y `ExportFile`).
 - **Estructurales ([`StructuralDesignPatterns.md`](doc/src/design-patterns/StructuralDesignPatterns.md)):** `Adapter` (puertos de dominio e integraciones externas) y `Decorator` (canales y auditoría configurables sobre `NotificationGateway`).
-- **De Comportamiento ([`BehaviouralDesignPatterns.md`](doc/src/design-patterns/BehaviouralDesignPatterns.md)):** `State` (ciclo de vida de `Invoice` vía `InvoiceState`) y `Strategy` (condiciones configurables de `NotificationRule` vía `NotificationCondition`).
+- **De Comportamiento ([`BehavioralDesignPatterns.md`](doc/src/design-patterns/BehavioralDesignPatterns.md)):** `State` (ciclo de vida de `Invoice` vía `InvoiceState`) y `Strategy` (condiciones configurables de `NotificationRule` vía `NotificationCondition`).
 
 ### Renderizado de diagramas
 

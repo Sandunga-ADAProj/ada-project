@@ -1,6 +1,6 @@
-# Behavioural Design Patterns
+# Behavioral Design Patterns
 
-This document describes the identification, justification, and application of behavioural design patterns in the customer management, subscription, recurring invoicing, and bank reconciliation system, as modeled in the main class diagram ([`ClassDiagram.pu`](../class-diagrams/ClassDiagram.pu)) and detailed in their dedicated pattern views.
+This document describes the identification, justification, and application of behavioral design patterns in the customer management, subscription, recurring invoicing, and bank reconciliation system, as modeled in the main class diagram ([`ClassDiagram.pu`](../class-diagrams/ClassDiagram.pu)) and detailed in their dedicated pattern views.
 
 ---
 
@@ -120,5 +120,5 @@ public class NotificationRule {
 * **Open/Closed Compliance:** Adding a new trigger condition only requires a new `NotificationCondition` implementation.
 
 ### Related Diagrams & Requirements
-* **Class, Sequence & ERD Diagrams:** [`ClassDiagram.pu`](../class-diagrams/ClassDiagram.pu), [`ClassDiagram-Behavioral-Strategy.pu`](../class-diagrams/ClassDiagram-Behavioral-Strategy.pu), [`SequenceDiagram-8`](../sequence-diagrams/SequenceDiagram-8-Automated-Reminders.pu), [`07-Notifications.puml`](../erd/views/07-Notifications.puml)
+* **Class, Sequence & ERD Diagrams:** [`ClassDiagram.pu`](../class-diagrams/ClassDiagram.pu), [`ClassDiagram-Behavioral-Strategy.pu`](../class-diagrams/ClassDiagram-Behavioral-Strategy.pu), [`SequenceDiagram-8`](../sequence-diagrams/SequenceDiagram-8-Automated-Reminders.pu), [`07-Notifications.pu`](../erd/views/07-Notifications.pu)
 * **Requirements:** `FR-4.1.2`, `FR-4.3`, `UC-23`, `UC-24`

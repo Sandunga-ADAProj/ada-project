@@ -44,7 +44,7 @@ For recurring invoices, the controller also supplies the subscription and billin
 * **Separation of Responsibilities:** Building a draft does not issue or persist it, and does not replace permission or period-lock checks.
 
 ### Related Diagrams & Requirements
-* **Diagrams:** [ClassDiagram.pu](../class-diagrams/ClassDiagram.pu), [Builder.puml](../class-diagrams/Builder.puml).
+* **Diagrams:** [ClassDiagram.pu](../class-diagrams/ClassDiagram.pu), [ClassDiagram-Creational-Builder.pu](../class-diagrams/ClassDiagram-Creational-Builder.pu).
 * **Requirements:** `FR-2.2.1`, `FR-2.2.2`, `FR-2.3`, `NFR-2.5`, `UC-13`, `UC-14`, `UC-15`.
 
 ---
@@ -102,7 +102,7 @@ CSV produces a UTF-8 accounting extract. ZIP packages the summary and selected i
 * **Testability:** File generation can be tested independently of storage and authorization.
 
 ### Related Diagrams & Requirements
-* **Diagrams:** [ClassDiagram.pu](../class-diagrams/ClassDiagram.pu), [FactoryMethod.puml](../class-diagrams/FactoryMethod.puml).
+* **Diagrams:** [ClassDiagram.pu](../class-diagrams/ClassDiagram.pu), [ClassDiagram-Creational-FactoryMethod.pu](../class-diagrams/ClassDiagram-Creational-FactoryMethod.pu).
 * **Requirements:** `FR-6.3`, `FR-6.4`, `FR-6.11`, `NFR-1.4`, `NFR-2.5`, `NFR-2.6`, `UC-18`.
 
 The code snippets illustrate the proposed design, not a complete implementation. These patterns do not require new database tables.
