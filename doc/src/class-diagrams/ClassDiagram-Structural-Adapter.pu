@@ -1,0 +1,145 @@
+@startuml
+top to bottom direction
+scale max 4096x4096
+hide circle
+set namespaceSeparator none
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 24
+skinparam ranksep 28
+
+' --- Styling ---
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #2B3E6A
+    FontColor #000000
+    ArrowColor #2B3E6A
+}
+
+skinparam note {
+    BackgroundColor #FDE2B8
+    BorderColor #2B3E6A
+    FontColor #000000
+}
+
+skinparam package {
+    BackgroundColor #F8FAFC
+    BorderColor #64748B
+    FontColor #1E293B
+}
+
+title Adapter
+
+' ==========================================================
+' 1) APPLICATION LAYER (CLIENTS)
+' ==========================================================
+package "com.invoicingsystem.application" {
+    class CustomerController {
+        - notificationGateway: NotificationGateway
+        + registerCustomer(legalName: String, taxId: String, email: String): Customer
+        + cancelCustomerAccount(customerId: String, reason: String): boolean
+    }
+
+    class InvoicingController {
+        - calendarService: BusinessCalendarService
+        - notificationGateway: NotificationGateway
+        + executeRecurringBillingBatch(executionDate: LocalDate): void
+        + issueAndSendInvoice(invoiceId: UUID): Invoice
+        + processScheduledReminders(date: LocalDate): void
+    }
+
+    class ReconciliationController {
+        - bankingGateway: BankingPaymentGateway
+        + runAutomatedReconciliation(): void
+    }
+}
+
+' ==========================================================
+' 2) DOMAIN LAYER (CLIENT INTERFACES / OUTBOUND PORTS)
+' ==========================================================
+package "com.invoicingsystem.domain" {
+    interface NotificationGateway <<interface>> {
+        + sendNotification(email: String, subject: String, body: String): boolean
+    }
+
+    interface BusinessCalendarService <<interface>> {
+        + isWorkingDay(date: LocalDate, country: String): boolean
+        + getNextWorkingDay(date: LocalDate, country: String): LocalDate
+    }
+
+    interface BankingPaymentGateway <<interface>> {
+        + fetchTransactionsSince(checkpoint: LocalDateTime): List<BankTransaction>
+    }
+}
+
+' ==========================================================
+' 3) INFRASTRUCTURE LAYER (ADAPTERS)
+' ==========================================================
+package "com.invoicingsystem.infrastructure" {
+    class SmtpNotificationAdapter {
+        - smtpClient: SmtpMailClient
+        + sendNotification(email: String, subject: String, body: String): boolean
+    }
+
+    class RegionalCalendarAdapter {
+        - holidayLib: HolidayCalendarLib
+        + isWorkingDay(date: LocalDate, country: String): boolean
+        + getNextWorkingDay(date: LocalDate, country: String): LocalDate
+    }
+
+    class BankingApiAdapter {
+        - stripeClient: StripeApiClient
+        + fetchTransactionsSince(checkpoint: LocalDateTime): List<BankTransaction>
+    }
+}
+
+' ==========================================================
+' 4) EXTERNAL LIBRARIES & SERVICES (ADAPTEES)
+' ==========================================================
+package "External Libraries & Services" {
+    class SmtpMailClient {
+        + dispatchEmail(to: String, title: String, content: String): void
+    }
+
+    class HolidayCalendarLib {
+        + checkHoliday(isoCountry: String, date: LocalDate): boolean
+    }
+
+    class StripeApiClient {
+        + listCharges(sinceEpoch: long): List<ChargeDTO>
+    }
+}
+
+' ==========================================================
+' 5) RELATIONSHIPS
+' ==========================================================
+CustomerController ..> NotificationGateway
+InvoicingController ..> NotificationGateway
+InvoicingController ..> BusinessCalendarService
+ReconciliationController ..> BankingPaymentGateway
+
+NotificationGateway <|.. SmtpNotificationAdapter
+BusinessCalendarService <|.. RegionalCalendarAdapter
+BankingPaymentGateway <|.. BankingApiAdapter
+
+SmtpNotificationAdapter --> SmtpMailClient : adapts
+RegionalCalendarAdapter --> HolidayCalendarLib : adapts
+BankingApiAdapter --> StripeApiClient : adapts
+
+' Keep parallel adapter columns aligned
+NotificationGateway -[hidden]right-> BusinessCalendarService
+BusinessCalendarService -[hidden]right-> BankingPaymentGateway
+SmtpNotificationAdapter -[hidden]right-> RegionalCalendarAdapter
+RegionalCalendarAdapter -[hidden]right-> BankingApiAdapter
+SmtpMailClient -[hidden]right-> HolidayCalendarLib
+HolidayCalendarLib -[hidden]right-> StripeApiClient
+
+note bottom of StripeApiClient
+  **Adapter:**
+  public List<BankTransaction> fetchTransactionsSince(LocalDateTime cp) {
+      List<ChargeDTO> charges = stripeClient.listCharges(toEpoch(cp));
+      return mapToDomainTransactions(charges);
+  }
+end note
+
+@enduml

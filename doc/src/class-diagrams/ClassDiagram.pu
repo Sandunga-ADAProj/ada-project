@@ -2,10 +2,11 @@
 top to bottom direction
 scale max 4096x4096
 hide circle
+set namespaceSeparator none
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
 skinparam nodesep 24
-skinparam ranksep 30
+skinparam ranksep 44
 
 ' --- Styling ---
 skinparam class {
@@ -108,21 +109,21 @@ package "com.invoicingsystem.application" {
 package "com.invoicingsystem.domain" {
 
     ' --- Enums ---
-    enum CustomerStatus {
+    enum CustomerStatus <<enum>> {
         PENDING_VERIFICATION
         ACTIVE
         SUSPENDED
         CANCELLED
     }
 
-    enum AccountStanding {
+    enum AccountStanding <<enum>> {
         UP_TO_DATE
         OVERDUE
         SUSPENDED
         IN_DISPUTE
     }
 
-    enum InvoiceStatus {
+    enum InvoiceStatus <<enum>> {
         DRAFT
         READY
         ISSUED
@@ -132,7 +133,7 @@ package "com.invoicingsystem.domain" {
         PAID
     }
 
-    enum InvoiceType {
+    enum InvoiceType <<enum>> {
         RECURRING
         ONE_OFF
         TEST
@@ -216,19 +217,16 @@ package "com.invoicingsystem.domain" {
     }
 
     ' --- State Pattern (Invoice Lifecycle; concrete states in ClassDiagram-Behavioral-State.pu) ---
-    interface InvoiceState {
+    interface InvoiceState <<interface>> {
         + getStatus(): InvoiceStatus
         + nextState(newStatus: InvoiceStatus): InvoiceState
         + isEditable(): boolean
         + isReminderEligible(): boolean
     }
-
-    class DraftState {
-        + getStatus(): InvoiceStatus
-        + nextState(newStatus: InvoiceStatus): InvoiceState
-        + isEditable(): boolean
-        + isReminderEligible(): boolean
-    }
+    note bottom of InvoiceState
+      Concrete states in:
+      ClassDiagram-Behavioral-State.pu
+    end note
 
     class InvoiceLine  {
         - description: String
@@ -238,14 +236,14 @@ package "com.invoicingsystem.domain" {
         + getLineTotal(): BigDecimal
     }
 
-    interface InvoiceBuilder {
+    interface InvoiceBuilder <<interface>> {
         + addLine(line: InvoiceLine): InvoiceBuilder
         + build(): Invoice
     }
-
-    class DraftInvoiceBuilder {
-        + build(): Invoice
-    }
+    note bottom of InvoiceBuilder
+      Builder pattern details in:
+      ClassDiagram-Creational-Builder.pu
+    end note
 
     class AccountingExportPackage {
         - exportId: UUID
@@ -255,12 +253,16 @@ package "com.invoicingsystem.domain" {
         - filePath: String
     }
 
-    abstract class ExportService {
+    abstract class ExportService <<abstract>> {
         + export(data: ExportData): ExportArtifact
         {abstract} # createExportFile(): ExportFile
     }
+    note bottom of ExportService
+      Factory Method details in:
+      ClassDiagram-Creational-FactoryMethod.pu
+    end note
 
-    interface ExportFile {
+    interface ExportFile <<interface>> {
         + generate(data: ExportData): ExportArtifact
     }
 
@@ -313,27 +315,31 @@ package "com.invoicingsystem.domain" {
         + evaluate(context: NotificationEvaluationContext): boolean
     }
 
-    interface NotificationCondition {
+    interface NotificationCondition <<interface>> {
         + evaluate(context: NotificationEvaluationContext): boolean
     }
+    note bottom of NotificationCondition
+      Concrete strategies in:
+      ClassDiagram-Behavioral-Strategy.pu
+    end note
 
-    ' --- Outbound Ports (Interfaces) ---
-    interface BankingPaymentGateway {
+    ' --- Outbound Ports (Interfaces; adapters & decorators in ClassDiagram-Structural-*.pu) ---
+    interface BankingPaymentGateway <<interface>> {
         + fetchTransactionsSince(checkpoint: LocalDateTime): List<BankTransaction>
     }
 
-    interface NotificationGateway {
+    interface NotificationGateway <<interface>> {
         + sendNotification(email: String, subject: String, body: String): boolean
     }
 
-    interface BusinessCalendarService {
+    interface BusinessCalendarService <<interface>> {
         + isWorkingDay(date: LocalDate, country: String): boolean
         + getNextWorkingDay(date: LocalDate, country: String): LocalDate
     }
 }
 
 ' ==========================================================
-' 4) INFRASTRUCTURE LAYER (ADAPTERS & DECORATORS)
+' 4) INFRASTRUCTURE LAYER (EXPORT IMPLEMENTATIONS)
 ' ==========================================================
 package "com.invoicingsystem.infrastructure" {
     class CsvExportService {
@@ -352,56 +358,11 @@ package "com.invoicingsystem.infrastructure" {
         + generate(data: ExportData): ExportArtifact
     }
 
-    class BankingApiAdapter {
-        - stripeClient: StripeApiClient
-        + fetchTransactionsSince(checkpoint: LocalDateTime): List<BankTransaction>
-    }
-
-    class SmtpNotificationAdapter {
-        - smtpClient: SmtpMailClient
-        + sendNotification(email: String, subject: String, body: String): boolean
-    }
-
-    class RegionalCalendarAdapter {
-        - holidayLib: HolidayCalendarLib
-        + isWorkingDay(date: LocalDate, country: String): boolean
-        + getNextWorkingDay(date: LocalDate, country: String): LocalDate
-    }
-
-    abstract class NotificationDecorator {
-        # wrappee: NotificationGateway
-        + NotificationDecorator(wrappee: NotificationGateway)
-        + sendNotification(email: String, subject: String, body: String): boolean
-    }
-
-    class SmsNotificationDecorator {
-        + SmsNotificationDecorator(wrappee: NotificationGateway)
-        + sendNotification(email: String, subject: String, body: String): boolean
-    }
-
-    class PortalAlertNotificationDecorator {
-        + PortalAlertNotificationDecorator(wrappee: NotificationGateway)
-        + sendNotification(email: String, subject: String, body: String): boolean
-    }
-
-    class AuditLoggingNotificationDecorator {
-        + AuditLoggingNotificationDecorator(wrappee: NotificationGateway)
-        + sendNotification(email: String, subject: String, body: String): boolean
-    }
-}
-
-package "External Libraries & Services" {
-    class StripeApiClient {
-        + listCharges(sinceEpoch: long): List<ChargeDTO>
-    }
-
-    class SmtpMailClient {
-        + dispatchEmail(to: String, title: String, content: String): void
-    }
-
-    class HolidayCalendarLib {
-        + checkHoliday(isoCountry: String, date: LocalDate): boolean
-    }
+    note as StructuralPatternsNote
+      **Adapters & Decorators (outbound ports):**
+      * Adapter: ClassDiagram-Structural-Adapter.pu
+      * Decorator: ClassDiagram-Structural-Decorator.pu
+    end note
 }
 
 ' ==========================================================
@@ -430,10 +391,10 @@ SubscriptionController ..> BillingPlan
 InvoicingController ..> Invoice
 InvoicingController ..> BusinessCalendarService
 InvoicingController ..> NotificationGateway
-InvoicingController ..> InvoiceBuilder : constructs drafts
+InvoicingController ..> InvoiceBuilder
 
-AccountingExportController --> ExportService : injected creators
-AccountingExportController ..> AccountingExportPackage : records metadata
+AccountingExportController --> ExportService
+AccountingExportController ..> AccountingExportPackage
 
 FinancialPeriodController ..> FinancialPeriod
 FinancialPeriodController ..> User
@@ -456,10 +417,8 @@ Subscription "0..1" --> "0..*" Invoice : generatedInvoices
 Invoice "1" *-- "0..*" InvoiceLine : lines
 Invoice "0..*" --> "1" FinancialPeriod : period
 
-' Builder: the existing invoicing controller acts as the director/client.
-InvoiceBuilder <|.. DraftInvoiceBuilder
-DraftInvoiceBuilder ..> Invoice : creates DRAFT
-InvoiceState <|.. DraftState
+' Builder: InvoicingController acts as director/client (details in ClassDiagram-Creational-Builder.pu)
+InvoiceBuilder ..> Invoice
 AccountingExportPackage "0..*" --> "1" FinancialPeriod : period
 
 ' Factory Method: creation is overridden in concrete services, not a switch.
@@ -467,8 +426,8 @@ ExportService <|-- CsvExportService
 ExportService <|-- ZipExportService
 ExportFile <|.. CsvExportFile
 ExportFile <|.. ZipExportFile
-ExportService ..> ExportFile : factory method
-ExportService ..> ExportArtifact : returns
+ExportService ..> ExportFile
+ExportService ..> ExportArtifact
 ExportFile ..> ExportData
 CsvExportService ..> CsvExportFile : creates
 ZipExportService ..> ZipExportFile : creates
@@ -481,59 +440,13 @@ Invoice "1" -- "0..*" PaymentAllocation : payments
 Invoice "0..1" <-- "0..*" Notification : relatedInvoice
 User "0..1" <-- "0..*" Notification : recipientUser
 
-' Infrastructure -> Domain Ports (Adapter)
-BankingPaymentGateway <|.. BankingApiAdapter
-NotificationGateway <|.. SmtpNotificationAdapter
-BusinessCalendarService <|.. RegionalCalendarAdapter
-
 ' Behavioral Pattern: State (Invoice Lifecycle)
 Invoice "1" *-- "1" InvoiceState : currentState
 
 ' Behavioral Pattern: Strategy (Notification Rules)
 NotificationRule "1" o-- "0..1" NotificationCondition : condition
 
-' Adapter -> External Adaptees
-BankingApiAdapter --> StripeApiClient : adapts
-SmtpNotificationAdapter --> SmtpMailClient : adapts
-RegionalCalendarAdapter --> HolidayCalendarLib : adapts
-
-' Notification Decorator hierarchy
-NotificationGateway <|.. NotificationDecorator
-NotificationDecorator o--> NotificationGateway : wrappee
-NotificationDecorator <|-- SmsNotificationDecorator
-NotificationDecorator <|-- PortalAlertNotificationDecorator
-NotificationDecorator <|-- AuditLoggingNotificationDecorator
-
-' Pattern code notes (placed at the very bottom to avoid widening the canvas)
-note bottom of StripeApiClient
-  **Adapter:**
-  public List<BankTransaction> fetchTransactionsSince(LocalDateTime cp) {
-      List<ChargeDTO> charges = stripeClient.listCharges(toEpoch(cp));
-      return mapToDomainTransactions(charges);
-  }
-end note
-
-note bottom of SmtpMailClient
-  **Decorator (configurable channel stack):**
-  NotificationGateway notifier = new SmtpNotificationAdapter(smtpClient);
-  if (smsEnabled) notifier = new SmsNotificationDecorator(notifier);
-  if (portalAlert) notifier = new PortalAlertNotificationDecorator(notifier);
-  notifier = new AuditLoggingNotificationDecorator(notifier);
-  notifier.sendNotification(email, subject, body);
-end note
-
-' Layout: keep layers vertically stacked and align adapters above their external clients
+' Layout: keep layers vertically stacked
 Subscription -[hidden]right-> User
-InvoiceLine -[hidden]-> RegionalCalendarAdapter
-Notification -[hidden]-> SmtpNotificationAdapter
-PaymentAllocation -[hidden]-> BankingApiAdapter
-NotificationDecorator -[hidden]right-> SmtpNotificationAdapter
-SmtpNotificationAdapter -[hidden]right-> RegionalCalendarAdapter
-RegionalCalendarAdapter -[hidden]right-> BankingApiAdapter
-AuditLoggingNotificationDecorator -[hidden]down-> SmtpMailClient
-AuditLoggingNotificationDecorator -[hidden]down-> HolidayCalendarLib
-AuditLoggingNotificationDecorator -[hidden]down-> StripeApiClient
-SmtpMailClient -[hidden]right-> HolidayCalendarLib
-HolidayCalendarLib -[hidden]right-> StripeApiClient
 
 @enduml

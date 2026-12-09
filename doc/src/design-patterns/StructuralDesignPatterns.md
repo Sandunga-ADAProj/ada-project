@@ -44,7 +44,7 @@ public class BankingApiAdapter implements BankingPaymentGateway {
 * **Easy Provider Replacement:** Switching banking or email providers only requires implementing a new adapter for the corresponding port.
 
 ### Related Diagrams & Requirements
-* **Class Diagram:** [`ClassDiagram.pu`](../class-diagrams/ClassDiagram.pu)
+* **Class Diagrams:** [`ClassDiagram-Structural-Adapter.pu`](../class-diagrams/ClassDiagram-Structural-Adapter.pu), [`ClassDiagram.pu`](../class-diagrams/ClassDiagram.pu)
 * **Requirements:** `NFR-2.3` (external provider decoupling)
 
 ---
@@ -116,5 +116,5 @@ notifier.sendNotification(email, subject, body);
 * **Full Compatibility:** By sharing the `NotificationGateway` interface, existing clients and sequence diagrams work transparently with the decorated object.
 
 ### Related Diagrams & Requirements
-* **Class Diagram:** [`ClassDiagram.pu`](../class-diagrams/ClassDiagram.pu)
+* **Class Diagrams:** [`ClassDiagram-Structural-Decorator.pu`](../class-diagrams/ClassDiagram-Structural-Decorator.pu), [`ClassDiagram.pu`](../class-diagrams/ClassDiagram.pu)
 * **Requirements:** `FR-4.1`, `FR-4.2`, `FR-5.4`, `UC-23`, `UC-24`

@@ -1,0 +1,115 @@
+@startuml
+top to bottom direction
+scale max 4096x4096
+hide circle
+set namespaceSeparator none
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 24
+skinparam ranksep 28
+
+' --- Styling ---
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #2B3E6A
+    FontColor #000000
+    ArrowColor #2B3E6A
+}
+
+skinparam note {
+    BackgroundColor #FDE2B8
+    BorderColor #2B3E6A
+    FontColor #000000
+}
+
+skinparam package {
+    BackgroundColor #F8FAFC
+    BorderColor #64748B
+    FontColor #1E293B
+}
+
+title Decorator
+
+' ==========================================================
+' 1) APPLICATION LAYER (CLIENTS)
+' ==========================================================
+package "com.invoicingsystem.application" {
+    class CustomerController {
+        - notificationGateway: NotificationGateway
+        + registerCustomer(legalName: String, taxId: String, email: String): Customer
+        + cancelCustomerAccount(customerId: String, reason: String): boolean
+    }
+
+    class InvoicingController {
+        - notificationGateway: NotificationGateway
+        + issueAndSendInvoice(invoiceId: UUID): Invoice
+        + processScheduledReminders(date: LocalDate): void
+    }
+}
+
+' ==========================================================
+' 2) DOMAIN LAYER (COMPONENT INTERFACE)
+' ==========================================================
+package "com.invoicingsystem.domain" {
+    interface NotificationGateway <<interface>> {
+        + sendNotification(email: String, subject: String, body: String): boolean
+    }
+}
+
+' ==========================================================
+' 3) INFRASTRUCTURE LAYER (CONCRETE COMPONENT & DECORATORS)
+' ==========================================================
+package "com.invoicingsystem.infrastructure" {
+    class SmtpNotificationAdapter {
+        - smtpClient: SmtpMailClient
+        + sendNotification(email: String, subject: String, body: String): boolean
+    }
+
+    abstract class NotificationDecorator <<abstract>> {
+        # wrappee: NotificationGateway
+        + NotificationDecorator(wrappee: NotificationGateway)
+        + sendNotification(email: String, subject: String, body: String): boolean
+    }
+
+    together {
+        class SmsNotificationDecorator {
+            + SmsNotificationDecorator(wrappee: NotificationGateway)
+            + sendNotification(email: String, subject: String, body: String): boolean
+        }
+
+        class PortalAlertNotificationDecorator {
+            + PortalAlertNotificationDecorator(wrappee: NotificationGateway)
+            + sendNotification(email: String, subject: String, body: String): boolean
+        }
+
+        class AuditLoggingNotificationDecorator {
+            + AuditLoggingNotificationDecorator(wrappee: NotificationGateway)
+            + sendNotification(email: String, subject: String, body: String): boolean
+        }
+    }
+}
+
+' ==========================================================
+' 4) RELATIONSHIPS
+' ==========================================================
+CustomerController ..> NotificationGateway
+InvoicingController ..> NotificationGateway
+
+NotificationGateway <|.. SmtpNotificationAdapter
+NotificationGateway <|.. NotificationDecorator
+NotificationDecorator o--> NotificationGateway : wrappee
+
+NotificationDecorator <|-- SmsNotificationDecorator
+NotificationDecorator <|-- PortalAlertNotificationDecorator
+NotificationDecorator <|-- AuditLoggingNotificationDecorator
+
+note bottom of PortalAlertNotificationDecorator
+  **Decorator (configurable channel stack):**
+  NotificationGateway notifier = new SmtpNotificationAdapter(smtpClient);
+  if (smsEnabled) notifier = new SmsNotificationDecorator(notifier);
+  if (portalAlert) notifier = new PortalAlertNotificationDecorator(notifier);
+  notifier = new AuditLoggingNotificationDecorator(notifier);
+  notifier.sendNotification(email, subject, body);
+end note
+
+@enduml
