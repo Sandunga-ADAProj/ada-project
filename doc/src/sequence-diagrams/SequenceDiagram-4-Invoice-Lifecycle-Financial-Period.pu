@@ -23,9 +23,16 @@ actor "superAdmin : SuperAdmin" as SuperAdmin
 box "Presentation Layer" #F5F7FA
     participant "invoicingView : InvoicingView" as View <<boundary>>
     participant "administrationView : SystemAdministrationView" as AdminView <<boundary>>
+    participant "exportView : AccountingExportView" as ExportView <<boundary>>
 end box
 box "Application Layer" #EBF0F5
     participant "invoicingCtrl : InvoicingController" as Ctrl <<control>>
+    participant "exportCtrl : AccountingExportController" as ExportCtrl <<control>>
+end box
+
+box "Infrastructure Layer" #F5F7FA
+    participant "exporter : ExportService" as Exporter
+    participant "exportFile : ExportFile" as File
 end box
 box "Domain Layer" #FFFFFF
     participant "targetInvoice : Invoice" as Invoice
@@ -39,9 +46,9 @@ end box
 autonumber "<b>[00]</b>"
 
 == Step 1: Period Lock & Audited Override (FR-2.7) ==
-Admin -> View : onIssueInvoiceClicked(invoiceNumber)
+Admin -> View : handleInvoiceIssuance(invoiceId)
 activate View
-View -> Ctrl : issueAndSendInvoice(adminUser, targetInvoice)
+View -> Ctrl : issueAndSendInvoice(invoiceId)
 activate Ctrl
 Ctrl -> Ctrl : authorized = false
 Ctrl -> Period : isLocked()
@@ -83,6 +90,7 @@ alt Invoice operation authorized
     Ctrl -> Ctrl : validateInvoiceForIssuance(targetInvoice)
 
     alt Invoice valid and status READY
+        Ctrl -> Ctrl : assignSequentialNumberOnce(targetInvoice)
         Ctrl -> Invoice : setIssueDate(today)
         activate Invoice
         Invoice --> Ctrl : completed
@@ -160,28 +168,41 @@ end
 deactivate Ctrl
 deactivate View
 == Step 3: Accounting Export Package & Audit Metadata (FR-6.3, FR-6.4) ==
-Admin -> View : onExportPackageClicked(fiscalPeriod, filters)
-activate View
-View -> Ctrl : generateAccountingExport(adminUser, fiscalPeriod, filters)
-activate Ctrl
+Admin -> ExportView : handleExport(periodId, format, filters)
+activate ExportView
+ExportView -> ExportCtrl : exportAccountingPackage(adminUser, fiscalPeriod, format, filters)
+activate ExportCtrl
+ExportCtrl -> ExportCtrl : checkPermissionsAndCaptureSnapshot(fiscalPeriod, filters)
 
 opt Bulk export threshold exceeded
-    ref over Ctrl, Period : DS-BASE: Alert Administrator of Mass Export Attempt (FR-6.4.2)
+    ref over ExportCtrl, Period : DS-BASE: Alert Administrator of Mass Export Attempt (FR-6.4.2)
 end
 
-Ctrl -> Ctrl : version = nextExportVersion(fiscalPeriod)
-Ctrl -> Ctrl : generatedPath = generateExportFiles(fiscalPeriod, filters)
+ExportCtrl -> ExportCtrl : version = nextExportVersion(fiscalPeriod, format, filters)
+ExportCtrl -> Exporter : export(snapshot)
+activate Exporter
+Exporter -> Exporter : createExportFile()
+create File
+Exporter -> File : <<create>> CsvExportFile or ZipExportFile
+activate File
+File --> Exporter : file
+Exporter -> File : generate(snapshot)
+File --> Exporter : artifact
+ deactivate File
+Exporter --> ExportCtrl : artifact
+ deactivate Exporter
+ExportCtrl -> ExportCtrl : generatedPath = storeArtifact(artifact)
 create Pkg
-Ctrl -> Pkg : <<create>> (exportId, period=fiscalPeriod, version, previousVersion, generatedAt=now(), filePath=generatedPath, requestedBy=adminUser, appliedFilters=filters)
+ExportCtrl -> Pkg : <<create>> (exportId, period=fiscalPeriod, format, version, previousVersion, generatedAt=now(), filePath=generatedPath, requestedBy=adminUser, appliedFilters=filters)
 activate Pkg
-Pkg --> Ctrl : accountingExport
+Pkg --> ExportCtrl : accountingExport
  deactivate Pkg
-ref over Ctrl, Pkg : DS-BASE: Audited Export (user, filters, version, timestamp)
-Ctrl --> View : accountingExport
-deactivate Ctrl
-View -> View : renderExportDownload(accountingExport)
-View --> Admin : Display downloadable, versioned package
- deactivate View
+ref over ExportCtrl, Pkg : DS-BASE: Audited Export (user, filters, version, timestamp)
+ExportCtrl --> ExportView : accountingExport
+ deactivate ExportCtrl
+ExportView -> ExportView : renderExportDownload(accountingExport)
+ExportView --> Admin : Display downloadable, versioned package
+ deactivate ExportView
 
 == Step 4: Unissued Test Invoice Deletion (FR-2.3.2, FR-2.7) ==
 Admin -> View : onDeleteTestInvoiceClicked(testInvoiceNumber)

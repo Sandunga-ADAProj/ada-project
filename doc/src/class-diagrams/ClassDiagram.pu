@@ -37,8 +37,12 @@ package "com.invoicingsystem.presentation" {
     }
 
     class InvoicingView {
-        + handleInvoiceIssuance(invoiceNumber: String): void
+        + handleInvoiceIssuance(invoiceId: UUID): void
         + handlePeriodLock(periodId: String): void
+    }
+
+    class AccountingExportView {
+        + handleExport(periodId: String, format: String, filters: Map<String, String>): void
     }
 
     class ReconciliationView {
@@ -72,8 +76,13 @@ package "com.invoicingsystem.application" {
         - notificationGateway: NotificationGateway
         + executeRecurringBillingBatch(executionDate: LocalDate): void
         + createAdHocInvoice(customerId: String, lines: List<InvoiceLine>): Invoice
-        + issueAndSendInvoice(invoiceNumber: String): Invoice
+        + issueAndSendInvoice(invoiceId: UUID): Invoice
         + processScheduledReminders(date: LocalDate): void
+    }
+
+    class AccountingExportController {
+        - exporters: Map<String, ExportService>
+        + exportAccountingPackage(actor: User, period: FinancialPeriod, format: String, filters: Map<String, String>): AccountingExportPackage
     }
 
     class FinancialPeriodController {
@@ -99,21 +108,31 @@ package "com.invoicingsystem.application" {
 package "com.invoicingsystem.domain" {
 
     ' --- Enums ---
-    enum CustomerStatus <<enum>> {
+    enum CustomerStatus {
         PENDING_VERIFICATION
         ACTIVE
         SUSPENDED
         CANCELLED
     }
 
-    enum AccountStanding <<enum>> {
+    enum AccountStanding {
         UP_TO_DATE
         OVERDUE
         SUSPENDED
         IN_DISPUTE
     }
 
-    enum InvoiceType <<enum>> {
+    enum InvoiceStatus {
+        DRAFT
+        READY
+        ISSUED
+        SENT
+        OVERDUE
+        PARTIALLY_RECONCILED
+        PAID
+    }
+
+    enum InvoiceType {
         RECURRING
         ONE_OFF
         TEST
@@ -143,7 +162,7 @@ package "com.invoicingsystem.domain" {
         - standing: AccountStanding
         + hasCompleteTaxInfo(): boolean
         + getStanding(): AccountStanding
-        + getOutstandingBalance(): float
+        + getOutstandingBalance(): BigDecimal
     }
 
     class Contact {
@@ -158,7 +177,7 @@ package "com.invoicingsystem.domain" {
     class BillingPlan {
         - planId: String
         - name: String
-        - basePrice: float
+        - basePrice: BigDecimal
     }
 
     class Subscription {
@@ -166,7 +185,7 @@ package "com.invoicingsystem.domain" {
         - startDate: LocalDate
         - billingAnchorDay: int
         - paymentTermsDays: int
-        - price: float
+        - price: BigDecimal
         - active: boolean
         + activate(): boolean
         + cancel(): void
@@ -174,39 +193,80 @@ package "com.invoicingsystem.domain" {
 
     ' --- Invoicing & Finance ---
     class Invoice {
+        - invoiceId: UUID
         - invoiceNumber: String
+        - currency: String
         - type: InvoiceType
         - status: InvoiceStatus
         - state: InvoiceState
         - issueDate: LocalDate
         - dueDate: LocalDate
-        - subtotal: float
-        - vatAmount: float
-        - total: float
+        - billingCycleStart: LocalDate
+        - billingCycleEnd: LocalDate
+        - subtotal: BigDecimal
+        - vatAmount: BigDecimal
+        - total: BigDecimal
         + calculateTotals(): void
         + getStatus(): InvoiceStatus
         + changeStatus(newStatus: InvoiceStatus): boolean
         - setState(state: InvoiceState): void
         + isEditable(): boolean
         + isReminderEligible(): boolean
-        + getOutstandingBalance(): float
+        + getOutstandingBalance(): BigDecimal
     }
 
-    ' --- State Pattern (Invoice Lifecycle; concrete states in ClassDiagram-BehavioralPatterns) ---
-    interface InvoiceState <<interface>> {
+    ' --- State Pattern (Invoice Lifecycle; concrete states in ClassDiagram-Behavioral-State.pu) ---
+    interface InvoiceState {
         + getStatus(): InvoiceStatus
         + nextState(newStatus: InvoiceStatus): InvoiceState
         + isEditable(): boolean
         + isReminderEligible(): boolean
     }
 
-    class InvoiceLine {
-        - description: String
-        - quantity: int
-        - unitPrice: float
-        - taxRate: float
-        + getLineTotal(): float
+    class DraftState {
+        + getStatus(): InvoiceStatus
+        + nextState(newStatus: InvoiceStatus): InvoiceState
+        + isEditable(): boolean
+        + isReminderEligible(): boolean
     }
+
+    class InvoiceLine  {
+        - description: String
+        - quantity: BigDecimal
+        - unitPrice: BigDecimal
+        - taxRate: BigDecimal
+        + getLineTotal(): BigDecimal
+    }
+
+    interface InvoiceBuilder {
+        + addLine(line: InvoiceLine): InvoiceBuilder
+        + build(): Invoice
+    }
+
+    class DraftInvoiceBuilder {
+        + build(): Invoice
+    }
+
+    class AccountingExportPackage {
+        - exportId: UUID
+        - version: int
+        - format: String
+        - generatedAt: LocalDateTime
+        - filePath: String
+    }
+
+    abstract class ExportService {
+        + export(data: ExportData): ExportArtifact
+        {abstract} # createExportFile(): ExportFile
+    }
+
+    interface ExportFile {
+        + generate(data: ExportData): ExportArtifact
+    }
+
+    class ExportData
+
+    class ExportArtifact
 
     class FinancialPeriod {
         - periodId: String
@@ -221,7 +281,7 @@ package "com.invoicingsystem.domain" {
     class BankTransaction {
         - txId: String
         - reference: String
-        - amount: float
+        - amount: BigDecimal
         - valueDate: LocalDate
         - reconciled: boolean
         + markReconciled(): void
@@ -229,11 +289,11 @@ package "com.invoicingsystem.domain" {
 
     class PaymentAllocation {
         - allocationId: String
-        - amount: float
+        - amount: BigDecimal
         - allocationDate: LocalDate
     }
 
-    ' --- Notifications & Strategy Pattern (concrete strategies in ClassDiagram-BehavioralPatterns) ---
+    ' --- Notifications & Strategy Pattern (concrete strategies in ClassDiagram-Behavioral-Strategy.pu) ---
     class Notification {
         - notificationId: String
         - recipientEmail: String
@@ -253,20 +313,20 @@ package "com.invoicingsystem.domain" {
         + evaluate(context: NotificationEvaluationContext): boolean
     }
 
-    interface NotificationCondition <<interface>> {
+    interface NotificationCondition {
         + evaluate(context: NotificationEvaluationContext): boolean
     }
 
     ' --- Outbound Ports (Interfaces) ---
-    interface BankingPaymentGateway <<interface>> {
+    interface BankingPaymentGateway {
         + fetchTransactionsSince(checkpoint: LocalDateTime): List<BankTransaction>
     }
 
-    interface NotificationGateway <<interface>> {
+    interface NotificationGateway {
         + sendNotification(email: String, subject: String, body: String): boolean
     }
 
-    interface BusinessCalendarService <<interface>> {
+    interface BusinessCalendarService {
         + isWorkingDay(date: LocalDate, country: String): boolean
         + getNextWorkingDay(date: LocalDate, country: String): LocalDate
     }
@@ -276,6 +336,22 @@ package "com.invoicingsystem.domain" {
 ' 4) INFRASTRUCTURE LAYER (ADAPTERS & DECORATORS)
 ' ==========================================================
 package "com.invoicingsystem.infrastructure" {
+    class CsvExportService {
+        # createExportFile(): ExportFile
+    }
+
+    class ZipExportService {
+        # createExportFile(): ExportFile
+    }
+
+    class CsvExportFile {
+        + generate(data: ExportData): ExportArtifact
+    }
+
+    class ZipExportFile {
+        + generate(data: ExportData): ExportArtifact
+    }
+
     class BankingApiAdapter {
         - stripeClient: StripeApiClient
         + fetchTransactionsSince(checkpoint: LocalDateTime): List<BankTransaction>
@@ -338,6 +414,7 @@ CustomerManagementView ..> CustomerController
 CustomerManagementView ..> SubscriptionController
 InvoicingView ..> InvoicingController
 InvoicingView ..> FinancialPeriodController
+AccountingExportView ..> AccountingExportController
 ReconciliationView ..> ReconciliationController
 
 ' Application -> Domain
@@ -353,6 +430,10 @@ SubscriptionController ..> BillingPlan
 InvoicingController ..> Invoice
 InvoicingController ..> BusinessCalendarService
 InvoicingController ..> NotificationGateway
+InvoicingController ..> InvoiceBuilder : constructs drafts
+
+AccountingExportController --> ExportService : injected creators
+AccountingExportController ..> AccountingExportPackage : records metadata
 
 FinancialPeriodController ..> FinancialPeriod
 FinancialPeriodController ..> User
@@ -372,8 +453,25 @@ Subscription "0..*" --> "1" BillingPlan : plan
 ' Domain: Invoicing & Periods
 Customer "1" --> "0..*" Invoice : invoices
 Subscription "0..1" --> "0..*" Invoice : generatedInvoices
-Invoice "1" *-- "1..*" InvoiceLine : lines
+Invoice "1" *-- "0..*" InvoiceLine : lines
 Invoice "0..*" --> "1" FinancialPeriod : period
+
+' Builder: the existing invoicing controller acts as the director/client.
+InvoiceBuilder <|.. DraftInvoiceBuilder
+DraftInvoiceBuilder ..> Invoice : creates DRAFT
+InvoiceState <|.. DraftState
+AccountingExportPackage "0..*" --> "1" FinancialPeriod : period
+
+' Factory Method: creation is overridden in concrete services, not a switch.
+ExportService <|-- CsvExportService
+ExportService <|-- ZipExportService
+ExportFile <|.. CsvExportFile
+ExportFile <|.. ZipExportFile
+ExportService ..> ExportFile : factory method
+ExportService ..> ExportArtifact : returns
+ExportFile ..> ExportData
+CsvExportService ..> CsvExportFile : creates
+ZipExportService ..> ZipExportFile : creates
 
 ' Domain: Reconciliation
 BankTransaction "1" -- "0..*" PaymentAllocation : allocations
@@ -406,7 +504,7 @@ NotificationDecorator <|-- SmsNotificationDecorator
 NotificationDecorator <|-- PortalAlertNotificationDecorator
 NotificationDecorator <|-- AuditLoggingNotificationDecorator
 
-' Pattern code notes (placed at the very bottom below External Libraries)
+' Pattern code notes (placed at the very bottom to avoid widening the canvas)
 note bottom of StripeApiClient
   **Adapter:**
   public List<BankTransaction> fetchTransactionsSince(LocalDateTime cp) {

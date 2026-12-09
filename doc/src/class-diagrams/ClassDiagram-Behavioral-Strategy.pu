@@ -88,12 +88,12 @@ package "com.invoicingsystem.domain" {
         - customerId: String
         - standing: AccountStanding
         + getStanding(): AccountStanding
-        + getOutstandingBalance(): float
+        + getOutstandingBalance(): BigDecimal
     }
 
     class Invoice {
         - invoiceNumber: String
-        + getOutstandingBalance(): float
+        + getOutstandingBalance(): BigDecimal
     }
 }
 

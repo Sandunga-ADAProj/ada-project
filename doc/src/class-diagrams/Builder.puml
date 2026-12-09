@@ -1,0 +1,108 @@
+@startuml
+top to bottom direction
+scale max 4096x4096
+hide circle
+set namespaceSeparator none
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 24
+skinparam ranksep 28
+
+' --- Styling ---
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #2B3E6A
+    FontColor #000000
+    ArrowColor #2B3E6A
+}
+
+skinparam note {
+    BackgroundColor #FDE2B8
+    BorderColor #2B3E6A
+    FontColor #000000
+}
+
+skinparam package {
+    BackgroundColor #F8FAFC
+    BorderColor #64748B
+    FontColor #1E293B
+}
+
+title Builder
+package "com.invoicingsystem.application" {
+    class InvoicingController {
+        + executeRecurringBillingBatch(executionDate: LocalDate): void
+        + createAdHocInvoice(customerId: String, lines: List<InvoiceLine>): Invoice
+    }
+}
+package "com.invoicingsystem.domain" {
+    interface InvoiceBuilder <<interface>> {
+        + withCustomer(customer: Customer): InvoiceBuilder
+        + withSubscription(subscription: Subscription): InvoiceBuilder
+        + withPeriod(period: FinancialPeriod): InvoiceBuilder
+        + withType(type: InvoiceType): InvoiceBuilder
+        + withDates(issueDate: LocalDate, dueDate: LocalDate): InvoiceBuilder
+        + withCurrency(currency: String): InvoiceBuilder
+        + withBillingCycle(start: LocalDate, end: LocalDate): InvoiceBuilder
+        + addLine(line: InvoiceLine): InvoiceBuilder
+        + build(): Invoice
+    }
+    class DraftInvoiceBuilder {
+        - customer: Customer
+        - subscription: Subscription
+        - period: FinancialPeriod
+        - type: InvoiceType
+        - currency: String
+        - issueDate: LocalDate
+        - dueDate: LocalDate
+        - lines: List<InvoiceLine>
+        + build(): Invoice
+    }
+    class Invoice {
+        - invoiceId: UUID
+        - invoiceNumber: String
+        - type: InvoiceType
+        - status: InvoiceStatus
+        - state: InvoiceState
+        - dueDate: LocalDate
+        - total: BigDecimal
+        + calculateTotals(): void
+        + getStatus(): InvoiceStatus
+    }
+    interface InvoiceState <<interface>> {
+        + getStatus(): InvoiceStatus
+    }
+    class DraftState {
+        + getStatus(): InvoiceStatus
+    }
+    class InvoiceLine {
+        - description: String
+        - quantity: BigDecimal
+        - unitPrice: BigDecimal
+        - taxRate: BigDecimal
+        + getLineTotal(): BigDecimal
+    }
+    class Customer {
+        - customerId: String
+        - legalName: String
+    }
+}
+InvoicingController ..> InvoiceBuilder
+InvoiceBuilder <|.. DraftInvoiceBuilder
+InvoiceState <|.. DraftState
+Invoice "1" *-- "1" InvoiceState
+DraftInvoiceBuilder ..> DraftState : initial state
+DraftInvoiceBuilder ..> Invoice : creates draft
+DraftInvoiceBuilder --> Customer
+DraftInvoiceBuilder o-- "0..*" InvoiceLine
+Invoice "1" *-- "0..*" InvoiceLine
+Customer -[hidden]right-> Invoice
+
+note bottom of DraftInvoiceBuilder
+  **Builder:**
+  Invoice draft = builder.withCustomer(customer)
+      .withType(InvoiceType.ONE_OFF).withPeriod(period)
+      .withCurrency("EUR").addLine(line).build();
+  build() initializes the invoice with new DraftState().
+end note
+@enduml
