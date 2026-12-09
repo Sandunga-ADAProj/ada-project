@@ -32,7 +32,7 @@ skinparam package {
 ' ==========================================================
 package "com.invoicingsystem.application" {
     class InvoicingController {
-        + issueAndSendInvoice(invoiceNumber: String): Invoice
+        + issueAndSendInvoice(invoiceId: UUID): Invoice
         + processScheduledReminders(date: LocalDate): void
     }
 
@@ -57,6 +57,7 @@ package "com.invoicingsystem.domain" {
     }
 
     class Invoice {
+        - invoiceId: UUID
         - invoiceNumber: String
         - status: InvoiceStatus
         - state: InvoiceState
@@ -65,7 +66,7 @@ package "com.invoicingsystem.domain" {
         - setState(state: InvoiceState): void
         + isEditable(): boolean
         + isReminderEligible(): boolean
-        + getOutstandingBalance(): float
+        + getOutstandingBalance(): BigDecimal
     }
 
     interface InvoiceState <<interface>> {

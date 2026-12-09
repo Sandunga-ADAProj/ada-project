@@ -35,6 +35,8 @@ box "Domain Layer" #FFFFFF
     participant Sub as "subscription : Subscription"
     participant Invoice as "newInvoice : Invoice"
     participant Line as "lineItem : InvoiceLine"
+    participant Builder as "invoiceBuilder : DraftInvoiceBuilder"
+    participant Draft as "draftState : DraftState"
 end box
 
 box "Infrastructure Layer" #F5F7FA
@@ -121,19 +123,17 @@ loop For each subscription scheduled for this billing anchor
 
                     == Step 3: Invoice Generation & Tax Calculation (FR-2.2.1, FR-2.2.2) ==
 
-                    Ctrl -> Ctrl : invoiceNumber = nextSequentialInvoiceNumber()
                     Ctrl -> Ctrl : taxRate = resolveApplicableTaxRate(customer, subscription)
 
-                    create Invoice
-                    Ctrl -> Invoice : <<create>> (invoiceNumber, type=RECURRING, status=READY, issueDate=null, dueDate)
-                    activate Invoice
-                    Invoice --> Ctrl : newInvoice
-                    deactivate Invoice
-
-                    Ctrl -> Invoice : populateBillingDetails(customer)
-                    activate Invoice
-                    Invoice --> Ctrl : completed
-                    deactivate Invoice
+                    create Builder
+                    Ctrl -> Builder : <<create>> ()
+                    Ctrl -> Builder : withCustomer(customer)
+                    Ctrl -> Builder : withSubscription(subscription)
+                    Ctrl -> Builder : withType(RECURRING)
+                    Ctrl -> Builder : withPeriod(financialPeriod)
+                    Ctrl -> Builder : withCurrency(customer.currency)
+                    Ctrl -> Builder : withDates(null, dueDate)
+                    Ctrl -> Builder : withBillingCycle(cycleStart, cycleEnd)
 
                     create Line
                     Ctrl -> Line : <<create>> (desc="Subscription Fee", qty=1, unitPrice=sub.price, taxRate=taxRate)
@@ -141,12 +141,27 @@ loop For each subscription scheduled for this billing anchor
                     Line --> Ctrl : lineItem
                     deactivate Line
 
-                    Ctrl -> Invoice : addInvoiceLine(lineItem)
+                    Ctrl -> Builder : addLine(lineItem)
+                    Ctrl -> Builder : build()
+                    activate Builder
+                    create Draft
+                    Builder -> Draft : <<create>> ()
+                    create Invoice
+                    Builder -> Invoice : <<create>> (invoiceId, initialState=draftState, draftData)
                     activate Invoice
+                    Invoice -> Invoice : calculateTotals()
+                    Invoice --> Builder : newInvoice (DRAFT)
+                    deactivate Invoice
+                    Builder --> Ctrl : newInvoice
+                    deactivate Builder
 
-                    Invoice -> Invoice : calculateVatAndTotals()
-
-                    Invoice --> Ctrl : totalsCalculated
+                    Ctrl -> Ctrl : validateCompleteInvoice(newInvoice)
+                    Ctrl -> Invoice : changeStatus(READY)
+                    activate Invoice
+                    Invoice -> Draft : nextState(READY)
+                    Draft --> Invoice : ReadyState
+                    Invoice -> Invoice : setState(readyState)
+                    Invoice --> Ctrl : true
                     deactivate Invoice
 
                     Ctrl -> Customer : linkInvoice(newInvoice)
@@ -156,7 +171,7 @@ loop For each subscription scheduled for this billing anchor
 
                     note over Invoice
                         Invoice remains READY.
-                        Issue date is assigned when issued.
+                        Final number and issue date are assigned when issued.
                         Due date is recalculated if necessary.
                     end note
 

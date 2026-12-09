@@ -1,0 +1,101 @@
+@startuml
+top to bottom direction
+scale max 4096x4096
+hide circle
+set namespaceSeparator none
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 24
+skinparam ranksep 28
+
+' --- Styling ---
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #2B3E6A
+    FontColor #000000
+    ArrowColor #2B3E6A
+}
+
+skinparam note {
+    BackgroundColor #FDE2B8
+    BorderColor #2B3E6A
+    FontColor #000000
+}
+
+skinparam package {
+    BackgroundColor #F8FAFC
+    BorderColor #64748B
+    FontColor #1E293B
+}
+
+title Factory Method
+package "com.invoicingsystem.application" {
+    class AccountingExportController {
+        - exporters: Map<String, ExportService>
+        + exportAccountingPackage(actor: User, period: FinancialPeriod, format: String, filters: Map<String, String>): AccountingExportPackage
+    }
+}
+package "com.invoicingsystem.domain" {
+    abstract class ExportService {
+        + export(data: ExportData): ExportArtifact
+        {abstract} # createExportFile(): ExportFile
+    }
+    interface ExportFile <<interface>> {
+        + generate(data: ExportData): ExportArtifact
+    }
+    class ExportData {
+        - rows: List<ExportRow>
+        - pdfFiles: Map<String, byte[]>
+    }
+    class ExportRow {
+        - invoiceNumber: String
+        - issueDate: LocalDate
+        - currency: String
+        - subtotal: BigDecimal
+        - vatAmount: BigDecimal
+        - total: BigDecimal
+    }
+    class ExportArtifact {
+        - content: byte[]
+        - extension: String
+        - mediaType: String
+    }
+}
+package "com.invoicingsystem.infrastructure" {
+    together {
+        class CsvExportService {
+            # createExportFile(): ExportFile
+        }
+        class ZipExportService {
+            # createExportFile(): ExportFile
+        }
+    }
+    together {
+        class CsvExportFile {
+            + generate(data: ExportData): ExportArtifact
+        }
+        class ZipExportFile {
+            + generate(data: ExportData): ExportArtifact
+        }
+    }
+}
+AccountingExportController --> ExportService
+ExportService <|-- CsvExportService
+ExportService <|-- ZipExportService
+ExportService ..> ExportFile
+ExportService ..> ExportArtifact
+ExportFile ..> ExportData
+ExportData *-- "0..*" ExportRow
+ExportFile <|.. CsvExportFile
+ExportFile <|.. ZipExportFile
+CsvExportService ..> CsvExportFile : creates
+ZipExportService ..> ZipExportFile : creates
+
+note bottom of CsvExportFile
+  **Factory Method:**
+  public ExportArtifact export(ExportData data) {
+      ExportFile file = createExportFile();
+      return file.generate(data);
+  }
+end note
+@enduml
