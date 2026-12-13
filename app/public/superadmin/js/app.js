@@ -557,7 +557,7 @@
       tick(); timer = setInterval(tick, 1000);
     }
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       err.classList.add("hidden");
       const okE = S.setInvalid(email, !S.emailOk(email.value));
@@ -567,24 +567,51 @@
       const l = lockInfo(addr);
       if (l.until > Date.now()) { countdown(addr); return; }
       btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Verifying…';
-      setTimeout(() => {
+
+      const u = S.D.users.find((x) => x.email === addr);
+      if (u && !u.active) {
         btn.disabled = false; btn.innerHTML = "Log in to Dashboard " + S.ic("arrow");
-        const u = S.D.users.find((x) => x.email === addr);
-        if (u && !u.active) { showErr("This account is not active. Contact your administrator."); return; }
-        const cred = S.D.credentials[ROLE];
-        if (addr === cred.email && pw.value === S.D.demoPassword) {
-          setLock(addr, { fails: 0, until: 0 });
-          const s = { user: cred.userId, at: Date.now() };
-          sess.set(ROLE, s);
-          if ($("#remember").checked) S.store.set("persistentSession", s);
-          const prefs = (function () { try { return JSON.parse(localStorage.getItem("sandunga.prefs." + ROLE) || "{}"); } catch (x) { return {}; } })();
-          location.href = p.get("next") || prefs.view || "dashboard.html";
-          return;
+        showErr("This account is not active. Contact your administrator.");
+        return;
+      }
+
+      const cred = S.D.credentials[ROLE];
+      let authenticated = false;
+      if (addr === cred.email) {
+        if (shared.dbConnected && location.protocol !== "file:") {
+          try {
+            const res = await fetch("/api/domain?action=authenticate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: addr, password: pw.value })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              authenticated = Boolean(data && data.authenticated);
+            } else {
+              authenticated = pw.value === S.D.demoPassword;
+            }
+          } catch (errAuth) {
+            authenticated = pw.value === S.D.demoPassword;
+          }
+        } else {
+          authenticated = pw.value === S.D.demoPassword;
         }
-        const fails = (l.until && l.until <= Date.now() ? 0 : l.fails) + 1;
-        if (fails >= cfg.maxFailedLogins) { setLock(addr, { fails: 0, until: Date.now() + cfg.lockoutMin * 60000 }); countdown(addr); }
-        else { setLock(addr, { fails, until: 0 }); showErr("Incorrect email or password."); pw.value = ""; pw.focus(); }
-      }, 450);
+      }
+
+      btn.disabled = false; btn.innerHTML = "Log in to Dashboard " + S.ic("arrow");
+      if (authenticated) {
+        setLock(addr, { fails: 0, until: 0 });
+        const s = { user: cred.userId, at: Date.now() };
+        sess.set(ROLE, s);
+        if ($("#remember").checked) S.store.set("persistentSession", s);
+        const prefs = (function () { try { return JSON.parse(localStorage.getItem("sandunga.prefs." + ROLE) || "{}"); } catch (x) { return {}; } })();
+        location.href = p.get("next") || prefs.view || "dashboard.html";
+        return;
+      }
+      const fails = (l.until && l.until <= Date.now() ? 0 : l.fails) + 1;
+      if (fails >= cfg.maxFailedLogins) { setLock(addr, { fails: 0, until: Date.now() + cfg.lockoutMin * 60000 }); countdown(addr); }
+      else { setLock(addr, { fails, until: 0 }); showErr("Incorrect email or password."); pw.value = ""; pw.focus(); }
     });
   };
 })();

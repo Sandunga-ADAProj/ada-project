@@ -208,6 +208,27 @@ export async function ensureSchema(sql) {
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
+      await sql`
+        INSERT INTO access_roles (role_id, name, permissions) VALUES
+          ('readonly', 'Base User / Account Manager', '["view","comment","proposeException","requestCancellation"]'::jsonb),
+          ('admin', 'Administrator', '["view","comment","proposeException","requestCancellation","manageCustomers","manageInvoices","approve25","export","reconcile"]'::jsonb),
+          ('superadmin', 'Super-Administrator', '["view","comment","proposeException","requestCancellation","manageCustomers","manageInvoices","approve50","export","reconcile","override","system"]'::jsonb)
+        ON CONFLICT (role_id) DO NOTHING
+      `;
+      await sql`
+        INSERT INTO users (user_id, name, email, role_id, title, active) VALUES
+          ('u1', 'Marcus Vance', 'marcus.vance@sandunga.io', 'readonly', 'Account Manager', TRUE),
+          ('u2', 'Alex Morgan', 'alex.morgan@sandunga.io', 'admin', 'Administrator', TRUE),
+          ('u3', 'Elena Rostova', 'elena.rostova@sandunga.io', 'superadmin', 'Super-Administrator', TRUE),
+          ('u4', 'Sarah Chen', 'sarah.chen@sandunga.io', 'readonly', 'Finance Lead', TRUE),
+          ('u5', 'Liam Gallagher', 'liam.gallagher@sandunga.io', 'admin', 'Billing Ops', TRUE),
+          ('u6', 'David Jenkins', 'david.jenkins@sandunga.io', 'readonly', 'Account Manager', TRUE),
+          ('u7', 'Maria Santos', 'maria.santos@sandunga.io', 'readonly', 'Account Manager', TRUE),
+          ('u8', 'Sarah Lin', 'sarah.lin@sandunga.io', 'admin', 'Approver', TRUE),
+          ('u9', 'Dave Kim', 'dave.kim@sandunga.io', 'readonly', 'Account Manager', TRUE),
+          ('u10', 'Tom Becker', 'tom.becker@sandunga.io', 'readonly', 'Account Manager (left)', FALSE)
+        ON CONFLICT (user_id) DO NOTHING
+      `;
     })().catch((err) => {
       schemaPromise = null;
       throw err;
