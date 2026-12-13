@@ -1,3 +1,4 @@
+import { NeonRepository } from "../src/infrastructure/persistence/NeonRepository.js";
 import { ensureSchema, getSql, readJsonBody } from "./_db.js";
 
 export default async function handler(req, res) {
@@ -5,7 +6,6 @@ export default async function handler(req, res) {
 
   const sql = getSql();
   if (!sql) {
-    // Graceful fallback when DATABASE_URL is not yet configured
     if (req.method === "GET") {
       return res.status(200).json({ ok: true, connected: false, state: {} });
     }
@@ -14,6 +14,7 @@ export default async function handler(req, res) {
 
   try {
     await ensureSchema(sql);
+    const repo = new NeonRepository(sql);
 
     if (req.method === "GET") {
       const rows = await sql`SELECT key, value FROM sandunga_state`;
@@ -30,10 +31,7 @@ export default async function handler(req, res) {
 
       if (typeof body.deleteKey === "string" && body.deleteKey.length > 0) {
         await sql`DELETE FROM sandunga_state WHERE key = ${body.deleteKey}`;
-        await sql`
-          INSERT INTO sandunga_audit_log (actor_role, key_name, action)
-          VALUES (${role}, ${body.deleteKey}, 'DELETE')
-        `;
+        await repo.logAudit(role, body.deleteKey, "DELETE");
         return res.status(200).json({ ok: true, connected: true });
       }
 
@@ -45,10 +43,8 @@ export default async function handler(req, res) {
           ON CONFLICT (key)
           DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
         `;
-        await sql`
-          INSERT INTO sandunga_audit_log (actor_role, key_name, action)
-          VALUES (${role}, ${body.key}, 'UPSERT')
-        `;
+        await repo.syncOverlayToRelational(body.key, body.value);
+        await repo.logAudit(role, body.key, "UPSERT");
         return res.status(200).json({ ok: true, connected: true });
       }
 
@@ -57,10 +53,7 @@ export default async function handler(req, res) {
 
     if (req.method === "DELETE") {
       await sql`TRUNCATE TABLE sandunga_state`;
-      await sql`
-        INSERT INTO sandunga_audit_log (actor_role, key_name, action)
-        VALUES ('system', '*', 'RESET')
-      `;
+      await repo.logAudit("system", "*", "RESET");
       return res.status(200).json({ ok: true, connected: true, reset: true });
     }
 
