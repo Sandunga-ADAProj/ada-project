@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-role="readonly">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Sandunga</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231d3a5f'/%3E%3Cpath d='M8 22c4-5 8-5 12 0s8 5 12 0' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+<script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem('sandunga.prefs.'+r.dataset.role)||'{}');
+var t=p.theme||'light';if(t==='system'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+r.setAttribute('data-theme',t);if(p.contrast)r.setAttribute('data-contrast','high');if(p.fontSize)r.style.fontSize=p.fontSize+'px';}catch(e){}})();</script>
+</head>
+<body data-role="readonly" data-page="dashboard">
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open navigation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="dashboard.html"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1d3a5f"/><path d="M8 15c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#f5b942" stroke-width="3" stroke-linecap="round"/><path d="M8 22c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><path d="M8 29c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#7fb3f5" stroke-width="3" stroke-linecap="round"/></svg><span><span class="brand-name">Sandunga</span><span class="brand-sub">Subscription Management &amp; Invoicing</span></span></a>
+  <form class="topbar-search" id="global-search" role="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" name="q" placeholder="Search companies, contacts, invoices…" aria-label="Search records"></form>
+  <div class="topbar-actions">
+    <span class="role-pill readonly" title="This folder's UI role">Read-only</span>
+    <div class="dropdown" id="notif-dd">
+      <button class="icon-btn" data-dd-toggle aria-label="Notifications"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot-count" id="notif-count"></span></button>
+      <div class="menu notif-menu" id="notif-menu"></div>
+    </div>
+    <a class="icon-btn" href="#" data-help aria-label="Help"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg></a>
+    <div class="dropdown" id="user-dd">
+      <button class="user-chip" data-dd-toggle><span class="avatar">MV</span><span class="who"><span class="name">Marcus Vance</span><span class="role">Base User / Account Manager</span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="menu">
+        <div class="menu-head">Signed in as<br><strong>Marcus Vance</strong></div>
+        <a href="preferences.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg> Preferences</a>
+        <hr><button data-logout><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> Log out</button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Main navigation">
+<div class="nav-group"><div class="nav-label">Workspace</div>
+<a class="nav-link" href="dashboard.html" data-nav="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Dashboard</span></a>
+<a class="nav-link" href="dashboard.html?type=companies" data-nav="dashboard.html?type=companies"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg><span>Customers</span></a>
+<a class="nav-link" href="dashboard.html?type=contacts" data-nav="dashboard.html?type=contacts"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Contacts</span></a>
+<a class="nav-link" href="dashboard.html?type=invoices" data-nav="dashboard.html?type=invoices"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg><span>Invoices</span></a>
+</div>
+<div class="nav-group"><div class="nav-label">My Requests</div>
+<a class="nav-link" href="propose-exception.html" data-nav="propose-exception.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg><span>Propose Exception</span></a>
+<a class="nav-link" href="request-cancellation.html" data-nav="request-cancellation.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></svg><span>Request Cancellation</span></a>
+</div>
+<div class="nav-group"><div class="nav-label">Settings</div>
+<a class="nav-link" href="preferences.html" data-nav="preferences.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Personal Preferences</span></a>
+</div>
+</nav>
+<main class="main" id="main"><div class="container">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb"></nav>
+<div class="page-head"><div class="titles"><h1><span id="greeting">Good afternoon</span> <span class="uc-tag">UC-03</span></h1><p class="subtitle">Your balances, actionable items and records — limited to what your permissions allow (FR-6.8).</p></div></div>
+<div class="grid grid-4" id="kpis">
+  <div class="card kpi"><div class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg> My Assigned Accounts</div><div class="value num" id="k-accounts">–</div><div class="meta" id="k-accounts-meta">Active customers in your scope</div></div>
+  <div class="card kpi"><div class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Outstanding Balance</div><div class="value num" id="k-outstanding">–</div><div class="meta" id="k-outstanding-meta">Across your accounts</div></div>
+  <div class="card kpi"><div class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg> Overdue Invoices</div><div class="value num" id="k-overdue">–</div><div class="meta" id="k-overdue-meta">Need follow-up</div></div>
+  <div class="card kpi"><div class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> My Pending Requests</div><div class="value num" id="k-requests">–</div><div class="meta">Exceptions &amp; cancellations awaiting review</div></div>
+</div>
+<div class="grid grid-3 mt">
+  <div class="card"><div class="card-head"><h3>Needs Your Attention</h3><span class="badge warning" id="attn-count">0</span></div><div class="card-body tight" id="attention-list"><div class="card-body"><div class="skeleton"></div><div class="skeleton mt-sm" style="width:70%"></div></div></div></div>
+  <div class="card"><div class="card-head"><h3><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Bookmarks</h3></div><div class="card-body tight" id="bookmark-list"></div></div>
+  <div class="stack">
+    <div class="card"><div class="card-head"><h3><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg> Recently Viewed</h3></div><div class="card-body tight" id="recent-list"></div></div>
+    
+  </div>
+</div>
+<div class="card mt" id="directory">
+  <div class="card-head" style="border:0;padding-bottom:4px"><div style="flex:1"><h2>Central Record Directory</h2><p class="muted small" style="margin:2px 0 0">Search across companies, contacts and invoices.</p></div>
+    </div>
+  <div class="tabs" id="dir-tabs" role="tablist">
+    <button class="tab active" data-type="all">All Records <span class="muted" data-tcount="all"></span></button>
+    <button class="tab" data-type="companies">Companies <span class="muted" data-tcount="companies"></span></button>
+    <button class="tab" data-type="contacts">Contacts <span class="muted" data-tcount="contacts"></span></button>
+    <button class="tab" data-type="invoices">Invoices <span class="muted" data-tcount="invoices"></span></button>
+  </div>
+  <div class="card-body" style="padding-bottom:10px">
+    <div class="row" id="dir-filters"></div>
+  </div>
+  <div class="table-wrap"><table class="table" id="dir-table"><thead></thead><tbody></tbody></table></div>
+  <div class="card-foot" style="justify-content:space-between"><span class="small muted" id="dir-showing"></span><div class="pagination" id="dir-pager"></div>
+    <select id="dir-per" style="width:auto"><option value="8">8 per page</option><option value="15">15 per page</option><option value="25">25 per page</option></select></div>
+</div>
+</div></main>
+</div>
+
+<div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal"><div class="modal-head"><h2 id="confirm-title">Confirm</h2><button class="icon-btn" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="modal-body" id="confirm-body"></div>
+  <div class="modal-foot"><button class="btn" data-close id="confirm-cancel">Cancel</button><button class="btn btn-primary" id="confirm-ok">Confirm</button></div></div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

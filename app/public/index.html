@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandunga · Choose a UI</title>
+<link rel="stylesheet" href="admin/css/styles.css">
+<style>
+  .pick { max-width: 980px; margin: 0 auto; padding: 48px 20px; }
+  .role-card { display: flex; flex-direction: column; gap: 10px; padding: 22px; color: var(--text); }
+  .role-card:hover { border-color: var(--accent); text-decoration: none; box-shadow: var(--shadow); }
+  .role-card ul { margin: 0; padding-left: 18px; color: var(--text-2); font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="pick">
+  <div class="row mb"><svg width="44" height="44" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#1d3a5f"/><path d="M8 15c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#f5b942" stroke-width="3" stroke-linecap="round"/><path d="M8 22c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M8 29c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#7fb3f5" stroke-width="3" stroke-linecap="round"/></svg>
+    <div><h1 style="font-size:1.8rem">Sandunga</h1><div class="muted">Subscription Management &amp; Invoicing — UI prototype</div></div></div>
+  <p class="text-2 mb">Each role has its own self-contained folder. Pick one to open its login screen (password for every demo account: <code>Sandunga#2026</code>).</p>
+  <div class="grid grid-3">
+    <a class="card role-card" href="readonly/index.html"><span class="role-pill readonly" style="align-self:flex-start">Read-only</span><h2>Base User</h2><div class="small muted">marcus.vance@sandunga.io</div>
+      <ul><li>Dashboard &amp; search (assigned accounts only)</li><li>Customer &amp; invoice views, PDF download</li><li>Invoice comments with @mentions</li><li>Propose exception · request cancellation</li><li>Personal preferences</li></ul><strong class="small">7 screens →</strong></a>
+    <a class="card role-card" href="admin/index.html"><span class="role-pill admin" style="align-self:flex-start">Admin</span><h2>Administrator</h2><div class="small muted">alex.morgan@sandunga.io</div>
+      <ul><li>Everything in Read-only</li><li>Customers, contacts, erasure, subscriptions</li><li>Approvals up to 25%, price reviews</li><li>Invoicing, periods, exports, reconciliation</li><li>Notifications, calendar, permissions</li></ul><strong class="small">26 screens →</strong></a>
+    <a class="card role-card" href="superadmin/index.html"><span class="role-pill superadmin" style="align-self:flex-start">Super-admin</span><h2>Super-Administrator</h2><div class="small muted">elena.rostova@sandunga.io</div>
+      <ul><li>Everything in Admin</li><li>Approvals up to 50%, non-standard prices</li><li>Locked-period overrides</li><li>Standard pricing, plans &amp; targets</li><li>Roles, security, calendar &amp; integrations</li></ul><strong class="small">31 screens →</strong></a>
+  </div>
+</div>
+</body>
+</html>

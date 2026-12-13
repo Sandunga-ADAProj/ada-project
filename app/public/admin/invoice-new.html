@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-role="admin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Ad-Hoc &amp; Test Invoice · Sandunga</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231d3a5f'/%3E%3Cpath d='M8 22c4-5 8-5 12 0s8 5 12 0' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+<script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem('sandunga.prefs.'+r.dataset.role)||'{}');
+var t=p.theme||'light';if(t==='system'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+r.setAttribute('data-theme',t);if(p.contrast)r.setAttribute('data-contrast','high');if(p.fontSize)r.style.fontSize=p.fontSize+'px';}catch(e){}})();</script>
+</head>
+<body data-role="admin" data-page="invoice-new">
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open navigation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="dashboard.html"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1d3a5f"/><path d="M8 15c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#f5b942" stroke-width="3" stroke-linecap="round"/><path d="M8 22c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><path d="M8 29c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#7fb3f5" stroke-width="3" stroke-linecap="round"/></svg><span><span class="brand-name">Sandunga</span><span class="brand-sub">Subscription Management &amp; Invoicing</span></span></a>
+  <form class="topbar-search" id="global-search" role="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" name="q" placeholder="Search companies, contacts, invoices…" aria-label="Search records"></form>
+  <div class="topbar-actions">
+    <span class="role-pill admin" title="This folder's UI role">Admin</span>
+    <div class="dropdown" id="notif-dd">
+      <button class="icon-btn" data-dd-toggle aria-label="Notifications"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot-count" id="notif-count"></span></button>
+      <div class="menu notif-menu" id="notif-menu"></div>
+    </div>
+    <a class="icon-btn" href="#" data-help aria-label="Help"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg></a>
+    <div class="dropdown" id="user-dd">
+      <button class="user-chip" data-dd-toggle><span class="avatar">AM</span><span class="who"><span class="name">Alex Morgan</span><span class="role">Administrator</span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="menu">
+        <div class="menu-head">Signed in as<br><strong>Alex Morgan</strong></div>
+        <a href="preferences.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg> Preferences</a>
+        <hr><button data-logout><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> Log out</button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Main navigation">
+<div class="nav-group"><div class="nav-label">Workspace</div>
+<a class="nav-link" href="dashboard.html" data-nav="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Dashboard</span></a>
+<a class="nav-link" href="dashboard.html?type=companies" data-nav="dashboard.html?type=companies"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg><span>Customers</span></a>
+<a class="nav-link" href="dashboard.html?type=contacts" data-nav="dashboard.html?type=contacts"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Contacts</span></a>
+<a class="nav-link" href="dashboard.html?type=invoices" data-nav="dashboard.html?type=invoices"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg><span>Invoices</span></a>
+</div>
+<div class="nav-group"><div class="nav-label">Customers & Billing</div>
+<a class="nav-link" href="customer-new.html" data-nav="customer-new.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>New Customer</span></a>
+<a class="nav-link" href="subscription-setup.html" data-nav="subscription-setup.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span>Set Up Subscription</span></a>
+<a class="nav-link" href="propose-exception.html" data-nav="propose-exception.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg><span>Propose Exception</span></a>
+<a class="nav-link" href="invoice-new.html" data-nav="invoice-new.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg><span>New Invoice</span></a>
+<a class="nav-link" href="invoice-issue.html" data-nav="invoice-issue.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span>Issue & Send</span></a>
+</div>
+<div class="nav-group"><div class="nav-label">Queues</div>
+<a class="nav-link" href="approvals.html" data-nav="approvals.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>Approval Queue</span><span class="count" data-count="approvals"></span></a>
+<a class="nav-link" href="price-review.html" data-nav="price-review.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"/><circle cx="7" cy="7" r="1.5"/></svg><span>Price Reviews</span><span class="count" data-count="reviews"></span></a>
+<a class="nav-link" href="unmatched.html" data-nav="unmatched.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Unmatched Payments</span><span class="count" data-count="unmatched"></span></a>
+<a class="nav-link" href="cancellation-process.html" data-nav="cancellation-process.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></svg><span>Cancellation Requests</span><span class="count" data-count="cancellations"></span></a>
+</div>
+<div class="nav-group"><div class="nav-label">Finance & Automation</div>
+<a class="nav-link" href="periods.html" data-nav="periods.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Financial Periods</span></a>
+<a class="nav-link" href="exports.html" data-nav="exports.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Accounting Exports</span></a>
+<a class="nav-link" href="reconciliation.html" data-nav="reconciliation.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3z"/></svg><span>Payment Reconciliation</span></a>
+<a class="nav-link" href="bank-sync.html" data-nav="bank-sync.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span>Bank Sync</span></a>
+<a class="nav-link" href="jobs-billing.html" data-nav="jobs-billing.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>Recurring Billing Job</span></a>
+<a class="nav-link" href="jobs-notifications.html" data-nav="jobs-notifications.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span>Notification Dispatch</span></a>
+</div>
+<div class="nav-group"><div class="nav-label">Settings</div>
+<a class="nav-link" href="preferences.html" data-nav="preferences.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Personal Preferences</span></a>
+<a class="nav-link" href="notification-rules.html" data-nav="notification-rules.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Notification Rules</span></a>
+<a class="nav-link" href="calendar.html" data-nav="calendar.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Business Calendar</span></a>
+<a class="nav-link" href="permissions.html" data-nav="permissions.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Permissions & Delegation</span></a>
+</div>
+</nav>
+<main class="main" id="main"><div class="container">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="dashboard.html?type=invoices">Invoices</a><span class="sep">/</span><span class="current"><span id='in-crumb'>Create New Invoice</span></span></nav>
+<div class="page-head"><div class="titles"><h1><span id='in-title'>Create Ad-Hoc &amp; Test Invoice</span> <span class="uc-tag">UC-14</span></h1><p class="subtitle">Manually create one-off bills or test invoices. Drafts auto-save (UR-2.3, FR-2.3).</p></div></div>
+<div class="alert danger mb hidden" id="in-issued"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>This invoice has already been legally issued. Issued invoices can never be edited or deleted (FR-2.3.2). <a href="dashboard.html?type=invoices">Back to invoices</a></span></div>
+<form class="card" id="in-form" novalidate>
+  <div class="card-head tinted"><label for="in-type" style="margin:0">Invoice Type:</label><select id="in-type" style="width:auto"><option value="adhoc">Ad-Hoc One-Off Invoice</option><option value="test">Test / Draft Invoice</option><option value="override">Recurring Override</option></select><span style="flex:1"></span><span class="badge neutral" id="in-autosave">Not saved yet</span></div>
+  <div class="card-body">
+    <div class="form-row four">
+      <div class="field" style="grid-column:span 2"><label class="req" for="in-customer">Customer</label><select id="in-customer" required></select><div class="error-msg">Select a customer.</div></div>
+      <div class="field"><label for="in-contact">Billing Contact</label><input type="text" id="in-contact" readonly></div>
+      <div class="field"><label for="in-taxid">Tax ID</label><input type="text" id="in-taxid" readonly></div>
+      <div class="field"><label class="req" for="in-date">Invoice Date</label><input type="date" id="in-date" value="2026-12-12"></div>
+      <div class="field"><label for="in-due">Due Date</label><input type="date" id="in-due"><div class="hint" id="in-terms"></div></div>
+      <div class="field"><label class="req" for="in-period">Financial Period</label><select id="in-period"></select></div>
+      <div class="field"><label for="in-currency">Currency</label><select id="in-currency"><option>USD</option><option>EUR</option><option>GBP</option></select></div>
+    </div>
+    <div class="alert danger hidden" id="in-locked"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><div style="flex:1"><strong>Period locked (FR-2.7).</strong> <span id="in-locked-text"></span></div><button type="button" class="btn btn-sm" id="in-req-override"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg> Request Super-Admin Override (UC-17)</button></div>
+    <div class="table-wrap mt bordered"><table class="table compact"><thead><tr><th style="width:45%">Item / Service Description</th><th style="width:90px">Qty</th><th style="width:150px">Unit Price</th><th style="width:110px">Tax / VAT</th><th class="right">Line Total</th><th></th></tr></thead><tbody id="in-lines"></tbody></table></div>
+    <button type="button" class="btn btn-sm mt-sm" id="in-add-line"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Line Item</button>
+    <div class="error-msg" id="in-lines-err">Add at least one line item with a description, quantity and price.</div>
+    <div class="split mt" style="grid-template-columns:minmax(0,1fr) 320px">
+      <div><h3 class="section-title">Supporting Documents &amp; Attachments (FR-2.2.3)</h3>
+        <div class="dropzone" id="in-drop" tabindex="0" role="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg> Drag or upload files (SOW, timesheet, contract)<input type="file" id="in-file" multiple hidden></div><div id="in-files"></div></div>
+      <div class="summary-box"><h3 class="section-title">Totals Breakdown</h3><dl class="kv" id="in-totals"></dl></div>
+    </div>
+    <hr class="divider">
+    <label class="check"><input type="checkbox" id="in-test"> Mark as Test Invoice (will not enter official accounting sequence, can be deleted prior to issuance)</label>
+    <p class="small muted">Once legally issued, invoices cannot be modified or deleted (FR-2.3.2).</p>
+  </div>
+  <div class="card-foot"><button type="button" class="btn btn-outline-danger left" id="in-delete"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete Draft</button><button type="button" class="btn" id="in-save">Save Draft</button><button type="button" class="btn" id="in-preview"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Preview Invoice</button><button type="submit" class="btn btn-accent">Proceed to Issue &amp; Send (UC-15)</button></div>
+</form>
+<div class="modal-backdrop" id="preview-modal"><div class="modal lg"><div class="modal-head"><h2>Invoice Preview</h2><button class="icon-btn" data-close><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="modal-body" id="preview-body"></div></div></div>
+</div></main>
+</div>
+
+<div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal"><div class="modal-head"><h2 id="confirm-title">Confirm</h2><button class="icon-btn" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="modal-body" id="confirm-body"></div>
+  <div class="modal-foot"><button class="btn" data-close id="confirm-cancel">Cancel</button><button class="btn btn-primary" id="confirm-ok">Confirm</button></div></div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

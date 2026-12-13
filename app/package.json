@@ -1,0 +1,10 @@
+{
+  "name": "sandunga-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sandunga Subscription Management & Invoicing — Vercel + Neon backend",
+  "type": "module",
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  }
+}

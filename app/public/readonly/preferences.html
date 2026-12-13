@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-role="readonly">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Preferences · Sandunga</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231d3a5f'/%3E%3Cpath d='M8 22c4-5 8-5 12 0s8 5 12 0' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+<script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem('sandunga.prefs.'+r.dataset.role)||'{}');
+var t=p.theme||'light';if(t==='system'){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+r.setAttribute('data-theme',t);if(p.contrast)r.setAttribute('data-contrast','high');if(p.fontSize)r.style.fontSize=p.fontSize+'px';}catch(e){}})();</script>
+</head>
+<body data-role="readonly" data-page="preferences">
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open navigation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="dashboard.html"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1d3a5f"/><path d="M8 15c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#f5b942" stroke-width="3" stroke-linecap="round"/><path d="M8 22c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><path d="M8 29c4-5 8-5 12 0s8 5 12 0" fill="none" stroke="#7fb3f5" stroke-width="3" stroke-linecap="round"/></svg><span><span class="brand-name">Sandunga</span><span class="brand-sub">Subscription Management &amp; Invoicing</span></span></a>
+  <form class="topbar-search" id="global-search" role="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" name="q" placeholder="Search companies, contacts, invoices…" aria-label="Search records"></form>
+  <div class="topbar-actions">
+    <span class="role-pill readonly" title="This folder's UI role">Read-only</span>
+    <div class="dropdown" id="notif-dd">
+      <button class="icon-btn" data-dd-toggle aria-label="Notifications"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot-count" id="notif-count"></span></button>
+      <div class="menu notif-menu" id="notif-menu"></div>
+    </div>
+    <a class="icon-btn" href="#" data-help aria-label="Help"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg></a>
+    <div class="dropdown" id="user-dd">
+      <button class="user-chip" data-dd-toggle><span class="avatar">MV</span><span class="who"><span class="name">Marcus Vance</span><span class="role">Base User / Account Manager</span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="menu">
+        <div class="menu-head">Signed in as<br><strong>Marcus Vance</strong></div>
+        <a href="preferences.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg> Preferences</a>
+        <hr><button data-logout><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg> Log out</button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Main navigation">
+<div class="nav-group"><div class="nav-label">Workspace</div>
+<a class="nav-link" href="dashboard.html" data-nav="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Dashboard</span></a>
+<a class="nav-link" href="dashboard.html?type=companies" data-nav="dashboard.html?type=companies"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg><span>Customers</span></a>
+<a class="nav-link" href="dashboard.html?type=contacts" data-nav="dashboard.html?type=contacts"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Contacts</span></a>
+<a class="nav-link" href="dashboard.html?type=invoices" data-nav="dashboard.html?type=invoices"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg><span>Invoices</span></a>
+</div>
+<div class="nav-group"><div class="nav-label">My Requests</div>
+<a class="nav-link" href="propose-exception.html" data-nav="propose-exception.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg><span>Propose Exception</span></a>
+<a class="nav-link" href="request-cancellation.html" data-nav="request-cancellation.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5M22 8l-5 5"/></svg><span>Request Cancellation</span></a>
+</div>
+<div class="nav-group"><div class="nav-label">Settings</div>
+<a class="nav-link" href="preferences.html" data-nav="preferences.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Personal Preferences</span></a>
+</div>
+</nav>
+<main class="main" id="main"><div class="container">
+
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="preferences.html">Settings</a><span class="sep">/</span><span class="current">Personal Preferences</span></nav>
+<div class="page-head"><div class="titles"><h1>Personal Preferences <span class="uc-tag">UC-02</span></h1><p class="subtitle">Customize your personal workspace, display settings and interface behaviour. These settings only affect your own sessions — never the global system configuration (FR-6.9).</p></div></div>
+<div class="split side">
+  <div class="card card-body" style="padding:10px">
+    <div class="settings-nav">
+      <button class="active" data-pref-section="prefs">Personal Preferences</button>
+      <button data-pref-section="profile">Profile &amp; Account</button>
+    </div>
+  </div>
+  <div>
+  <form class="card" id="prefs-form" novalidate data-pref-panel="prefs">
+    <div class="card-head"><h2>Personal Preferences</h2><span class="badge neutral hidden" id="prefs-dirty">Unsaved changes</span></div>
+    <div class="card-body">
+      <div class="form-inline">
+        <label for="p-lang">Language</label>
+        <div><select id="p-lang"><option value="en-US">English (US) - EN</option><option value="es-ES">Español (España) - ES</option><option value="fr-FR">Français - FR</option><option value="de-DE">Deutsch - DE</option></select><div class="hint">Set your preferred interface language.</div></div>
+        <label>Theme</label>
+        <div class="segmented" role="radiogroup" aria-label="Theme">
+          <label><input type="radio" name="p-theme" value="light" checked> Light</label>
+          <label><input type="radio" name="p-theme" value="dark"> Dark</label>
+          <label><input type="radio" name="p-theme" value="system"> System Default</label>
+        </div>
+        <label>Font Size</label>
+        <div class="segmented" role="radiogroup" aria-label="Font size">
+          <label><input type="radio" name="p-font" value="12"> Small (12px)</label>
+          <label><input type="radio" name="p-font" value="14" checked> Default (14px)</label>
+          <label><input type="radio" name="p-font" value="16"> Medium (16px)</label>
+          <label><input type="radio" name="p-font" value="18"> Large (18px)</label>
+        </div>
+        <label>High Contrast Mode</label>
+        <div><label class="switch"><input type="checkbox" id="p-contrast"><span class="track"></span> High Contrast Mode</label><div class="hint">Increase visual contrast for text, borders and UI elements.</div></div>
+        <label for="p-view">Default View on Login</label>
+        <div><select id="p-view"><option value="dashboard.html">Dashboard Overview</option><option value="dashboard.html?type=companies">Customers</option><option value="dashboard.html?type=invoices">Invoices</option></select><div class="hint">Choose the default landing screen after logging in.</div></div>
+        <label>Default Invoice Filters</label>
+        <div class="row" style="gap:18px"><label class="check" style="margin:0"><input type="checkbox" name="p-filter" value="unpaid"> Unpaid / Pending Invoices</label><label class="check" style="margin:0"><input type="checkbox" name="p-filter" value="overdue"> Overdue only</label><label class="check" style="margin:0"><input type="checkbox" name="p-filter" value="month"> Issued this month</label></div>
+        <label>Notification Display</label>
+        <div>
+          <label class="check"><input type="checkbox" name="p-notif" value="toast" checked> Show desktop toast notifications</label>
+          <label class="check"><input type="checkbox" name="p-notif" value="banner" checked> Show in-app banner for invoice alerts</label>
+          <label class="check"><input type="checkbox" name="p-notif" value="sound"> Sound alert on successful transaction</label>
+          <label class="check"><input type="checkbox" name="p-notif" value="collapse"> Collapse notification drawer by default</label>
+        </div>
+      </div>
+    </div>
+    <div class="card-foot"><button type="button" class="btn" id="prefs-cancel">Cancel</button><button type="submit" class="btn btn-primary" id="prefs-save">Save Changes</button></div>
+  </form>
+  <div class="card hidden" data-pref-panel="profile">
+    <div class="card-head"><h2>Profile &amp; Account</h2></div>
+    <div class="card-body"><dl class="kv">
+      <dt>Name</dt><dd>Marcus Vance</dd><dt>Role</dt><dd>Base User / Account Manager</dd>
+      <dt>Corporate email</dt><dd id="profile-email"></dd><dt>Session timeout</dt><dd><span data-cfg="timeout">15</span> minutes of inactivity (set by Super-Administrator)</dd>
+    </dl><p class="foot-note">Profile data and role are managed by your administrators (UC-27 / UC-28).</p></div>
+  </div>
+  </div>
+</div>
+</div></main>
+</div>
+
+<div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal"><div class="modal-head"><h2 id="confirm-title">Confirm</h2><button class="icon-btn" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="modal-body" id="confirm-body"></div>
+  <div class="modal-foot"><button class="btn" data-close id="confirm-cancel">Cancel</button><button class="btn btn-primary" id="confirm-ok">Confirm</button></div></div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
