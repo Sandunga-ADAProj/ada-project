@@ -223,7 +223,7 @@ package "com.invoicingsystem.domain" {
         + isEditable(): boolean
         + isReminderEligible(): boolean
     }
-    note bottom of InvoiceState
+    note left of InvoiceState
       Concrete states in:
       ClassDiagram-Behavioral-State.pu
     end note
@@ -446,7 +446,16 @@ Invoice "1" *-- "1" InvoiceState : currentState
 ' Behavioral Pattern: Strategy (Notification Rules)
 NotificationRule "1" o-- "0..1" NotificationCondition : condition
 
-' Layout: keep layers vertically stacked
+' Layout: keep layers vertically stacked & application in 2 rows
+CustomerController -[hidden]down-> SubscriptionController
+InvoicingController -[hidden]down-> FinancialPeriodController
+ReconciliationController -[hidden]down-> AccessController
+AccessController -[hidden]down-> BankingPaymentGateway
+FinancialPeriodController -[hidden]down-> BusinessCalendarService
+SubscriptionController -[hidden]down-> NotificationGateway
+AccountingExportController -[hidden]down-> ExportService
 Subscription -[hidden]right-> User
+InvoiceState -[hidden]down-> CsvExportService
+FinancialPeriod -[hidden]down-> ZipExportService
 
 @enduml
