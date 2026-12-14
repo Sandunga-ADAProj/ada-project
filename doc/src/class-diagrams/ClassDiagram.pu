@@ -224,6 +224,7 @@ package "com.invoicingsystem.domain" {
         + isReminderEligible(): boolean
     }
     note left of InvoiceState
+      **State pattern:**
       Concrete states in:
       ClassDiagram-Behavioral-State.pu
     end note
@@ -241,7 +242,8 @@ package "com.invoicingsystem.domain" {
         + build(): Invoice
     }
     note bottom of InvoiceBuilder
-      Builder pattern details in:
+      **Builder pattern:**
+      Concrete builder & director flow in:
       ClassDiagram-Creational-Builder.pu
     end note
 
@@ -258,7 +260,8 @@ package "com.invoicingsystem.domain" {
         {abstract} # createExportFile(): ExportFile
     }
     note bottom of ExportService
-      Factory Method details in:
+      **Factory Method pattern:**
+      ExportRow & export() flow in:
       ClassDiagram-Creational-FactoryMethod.pu
     end note
 
@@ -266,9 +269,16 @@ package "com.invoicingsystem.domain" {
         + generate(data: ExportData): ExportArtifact
     }
 
-    class ExportData
+    class ExportData {
+        - rows: List<ExportRow>
+        - pdfFiles: Map<String, byte[]>
+    }
 
-    class ExportArtifact
+    class ExportArtifact {
+        - content: byte[]
+        - extension: String
+        - mediaType: String
+    }
 
     class FinancialPeriod {
         - periodId: String
@@ -319,6 +329,7 @@ package "com.invoicingsystem.domain" {
         + evaluate(context: NotificationEvaluationContext): boolean
     }
     note bottom of NotificationCondition
+      **Strategy pattern:**
       Concrete strategies in:
       ClassDiagram-Behavioral-Strategy.pu
     end note
@@ -331,6 +342,13 @@ package "com.invoicingsystem.domain" {
     interface NotificationGateway <<interface>> {
         + sendNotification(email: String, subject: String, body: String): boolean
     }
+    note bottom of NotificationGateway
+      **Outbound Ports (Adapter & Decorator):**
+      * Adapters (Smtp, Calendar, Banking):
+        ClassDiagram-Structural-Adapter.pu
+      * Notification Decorators:
+        ClassDiagram-Structural-Decorator.pu
+    end note
 
     interface BusinessCalendarService <<interface>> {
         + isWorkingDay(date: LocalDate, country: String): boolean
@@ -359,9 +377,11 @@ package "com.invoicingsystem.infrastructure" {
     }
 
     note as StructuralPatternsNote
-      **Adapters & Decorators (outbound ports):**
-      * Adapter: ClassDiagram-Structural-Adapter.pu
-      * Decorator: ClassDiagram-Structural-Decorator.pu
+      **Omitted from Infrastructure (outbound ports):**
+      * Adapters (Smtp, Calendar, Banking):
+        ClassDiagram-Structural-Adapter.pu
+      * Notification Decorators:
+        ClassDiagram-Structural-Decorator.pu
     end note
 }
 
